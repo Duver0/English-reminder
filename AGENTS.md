@@ -34,6 +34,11 @@
 - **Crea**: Estructura de localStorage, validaciones, migraciones
 - **Enfoque**: Optimización del uso de localStorage
 
+#### 6. Mobile Responsive
+- **Especialidad**: Diseño responsive y mobile-first
+- **Crea**: CSS adaptativo, breakpoints, optimización táctil
+- **Enfoque**: Experiencia óptima en todos los dispositivos
+
 ## Flujo de Trabajo
 
 ```

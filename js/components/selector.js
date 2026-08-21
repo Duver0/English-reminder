@@ -23,6 +23,16 @@ const SelectorComponent = {
       this.mixSlider.addEventListener('input', () => this.updateMixDisplay());
     }
     
+    // Start session button
+    this.startBtn = document.getElementById('start-session-btn');
+    if (this.startBtn) {
+      this.startBtn.addEventListener('click', () => {
+        if (this.onSelect) {
+          this.onSelect(this.selectedCount);
+        }
+      });
+    }
+    
     // Set default active
     if (this.sessionBtns.length > 0) {
       this.sessionBtns[0].classList.add('active');
