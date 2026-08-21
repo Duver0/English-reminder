@@ -1,0 +1,643 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap');
+
+/* ========================================
+   CSS Variables
+   ======================================== */
+:root {
+  --primary: #3B82F6;
+  --primary-hover: #2563EB;
+  --success: #10B981;
+  --success-bg: #D1FAE5;
+  --success-text: #065F46;
+  --warning: #F59E0B;
+  --warning-bg: #FEF3C7;
+  --warning-text: #92400E;
+  --danger: #EF4444;
+  --danger-bg: #FEE2E2;
+  --danger-text: #991B1B;
+  --bg: #F3F4F6;
+  --text: #1F2937;
+  --text-light: #6B7280;
+  --white: #FFFFFF;
+  --border: #E5E7EB;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.12);
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+
+/* ========================================
+   Reset & Base
+   ======================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+}
+
+button {
+  font-family: inherit;
+}
+
+/* ========================================
+   Screen Structure
+   ======================================== */
+.screen {
+  display: none;
+  flex-direction: column;
+  min-height: 100vh;
+  padding: 24px 16px;
+  max-width: 480px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.screen.active {
+  display: flex;
+}
+
+/* ========================================
+   Welcome Screen
+   ======================================== */
+#welcome-screen {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.welcome-logo {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+.welcome-title {
+  font-weight: 900;
+  font-size: 32px;
+  color: var(--primary);
+  margin-bottom: 8px;
+}
+
+.welcome-subtitle {
+  color: var(--text-light);
+  margin-bottom: 32px;
+  font-size: 16px;
+}
+
+.input-group {
+  width: 100%;
+}
+
+.input-field {
+  width: 100%;
+  padding: 16px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 18px;
+  font-family: inherit;
+  transition: border-color 0.2s ease;
+  background-color: var(--white);
+  color: var(--text);
+}
+
+.input-field:focus {
+  border-color: var(--primary);
+  outline: none;
+}
+
+.input-field::placeholder {
+  color: var(--text-light);
+}
+
+.btn-primary {
+  width: 100%;
+  padding: 16px;
+  background-color: var(--primary);
+  color: var(--white);
+  border: none;
+  border-radius: var(--radius);
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-hover);
+  transform: translateY(-2px);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ========================================
+   Selector Screen
+   ======================================== */
+.selector-greeting {
+  font-weight: 700;
+  font-size: 24px;
+  margin-bottom: 24px;
+}
+
+.debt-alert {
+  background-color: var(--warning-bg);
+  color: var(--warning-text);
+  padding: 16px;
+  border-radius: var(--radius);
+  margin-bottom: 24px;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.debt-alert.visible {
+  display: flex;
+}
+
+.session-title {
+  font-weight: 600;
+  font-size: 20px;
+  margin-bottom: 16px;
+}
+
+.session-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.session-btn {
+  padding: 20px;
+  background-color: var(--white);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: inherit;
+}
+
+.session-btn:hover {
+  border-color: var(--primary);
+  background-color: #EFF6FF;
+}
+
+.session-btn:active {
+  transform: scale(0.98);
+}
+
+.session-btn .count {
+  font-size: 32px;
+  font-weight: 900;
+  color: var(--primary);
+}
+
+.session-btn .label {
+  font-size: 14px;
+  color: var(--text-light);
+  font-weight: 500;
+}
+
+.streak-badge {
+  background-color: var(--white);
+  padding: 16px;
+  border-radius: var(--radius);
+  text-align: center;
+  margin-top: 16px;
+  box-shadow: var(--shadow);
+}
+
+.streak-badge .fire {
+  font-size: 24px;
+}
+
+/* ========================================
+   Practice Screen
+   ======================================== */
+.practice-progress {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 8px;
+  background-color: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+
+.progress-fill {
+  height: 100%;
+  background-color: var(--primary);
+  border-radius: 4px;
+  transition: width 0.5s ease;
+}
+
+.word-card {
+  background-color: var(--white);
+  border-radius: var(--radius);
+  padding: 32px 24px;
+  box-shadow: var(--shadow);
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.word-english {
+  font-weight: 900;
+  font-size: 48px;
+  color: var(--text);
+  margin-bottom: 16px;
+  min-height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.word-category {
+  font-size: 12px;
+  color: var(--text-light);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.reveal-btn {
+  padding: 14px 32px;
+  background-color: #EFF6FF;
+  color: var(--primary);
+  border: none;
+  border-radius: var(--radius);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+.reveal-btn:hover {
+  background-color: var(--primary);
+  color: var(--white);
+}
+
+.reveal-btn:active {
+  transform: scale(0.95);
+}
+
+.word-meaning {
+  display: none;
+  font-weight: 700;
+  font-size: 24px;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.word-meaning.visible {
+  display: flex;
+  justify-content: center;
+}
+
+.word-example {
+  display: none;
+  font-size: 16px;
+  color: var(--text-light);
+  margin-bottom: 24px;
+  font-style: italic;
+  padding: 12px;
+  background-color: var(--bg);
+  border-radius: var(--radius-sm);
+}
+
+.word-example.visible {
+  display: block;
+}
+
+.difficulty-section {
+  display: none;
+  justify-content: center;
+  gap: 12px;
+}
+
+.difficulty-section.visible {
+  display: flex;
+}
+
+.diff-btn {
+  padding: 16px 20px;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex: 1;
+  text-align: center;
+  font-family: inherit;
+}
+
+.diff-btn:hover {
+  transform: scale(1.05);
+}
+
+.diff-btn:active {
+  transform: scale(0.98);
+}
+
+.diff-btn.easy {
+  background-color: var(--success-bg);
+  color: var(--success-text);
+}
+
+.diff-btn.medium {
+  background-color: var(--warning-bg);
+  color: var(--warning-text);
+}
+
+.diff-btn.hard {
+  background-color: var(--danger-bg);
+  color: var(--danger-text);
+}
+
+.diff-btn .stars {
+  display: block;
+  font-size: 20px;
+  margin-bottom: 4px;
+}
+
+.diff-btn .label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ========================================
+   Summary Screen
+   ======================================== */
+.summary-container {
+  text-align: center;
+}
+
+.summary-emoji {
+  font-size: 64px;
+  margin-bottom: 16px;
+}
+
+.summary-title {
+  font-weight: 700;
+  font-size: 28px;
+  margin-bottom: 24px;
+}
+
+.summary-card {
+  background-color: var(--white);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--shadow);
+  text-align: left;
+  margin-bottom: 24px;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.summary-row:last-child {
+  border-bottom: none;
+}
+
+.summary-row .icon {
+  margin-right: 8px;
+}
+
+.summary-row .value {
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.summary-difficulty {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.diff-stat {
+  flex: 1;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  text-align: center;
+}
+
+.diff-stat.easy {
+  background-color: var(--success-bg);
+}
+
+.diff-stat.medium {
+  background-color: var(--warning-bg);
+}
+
+.diff-stat.hard {
+  background-color: var(--danger-bg);
+}
+
+.diff-stat .count {
+  font-weight: 900;
+  font-size: 24px;
+}
+
+.diff-stat .label {
+  font-size: 12px;
+}
+
+.btn-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ========================================
+   Install Button
+   ======================================== */
+.install-btn {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  padding: 12px 24px;
+  background-color: var(--primary);
+  color: var(--white);
+  border: none;
+  border-radius: var(--radius);
+  font-weight: 600;
+  box-shadow: var(--shadow-lg);
+  cursor: pointer;
+  display: none;
+  z-index: 1000;
+  transition: all 0.2s ease;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.install-btn.visible {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.install-btn:hover {
+  background-color: var(--primary-hover);
+  transform: translateY(-2px);
+}
+
+/* ========================================
+   Animations
+   ======================================== */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes flipIn {
+  from {
+    transform: rotateX(90deg);
+    opacity: 0;
+  }
+  to {
+    transform: rotateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes confetti {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-100px) rotate(720deg);
+    opacity: 0;
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(50px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.4s ease-out;
+}
+
+.animate-flip {
+  animation: flipIn 0.4s ease-out;
+}
+
+.animate-slide {
+  animation: slideIn 0.3s ease-in-out;
+}
+
+.animate-pulse {
+  animation: pulse 0.6s ease-in-out infinite;
+}
+
+/* ========================================
+   Confetti Container
+   ======================================== */
+.confetti-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+.confetti-piece {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  animation: confetti 2s linear forwards;
+}
+
+/* ========================================
+   Responsive
+   ======================================== */
+@media (min-width: 768px) {
+  .screen {
+    padding: 32px;
+  }
+
+  .word-english {
+    font-size: 56px;
+  }
+}
+
+/* ========================================
+   Utilities
+   ======================================== */
+.hidden {
+  display: none !important;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.mb-16 {
+  margin-bottom: 16px;
+}
+
+.mb-24 {
+  margin-bottom: 24px;
+}
+
+.mt-16 {
+  margin-top: 16px;
+}

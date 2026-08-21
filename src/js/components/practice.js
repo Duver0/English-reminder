@@ -1,0 +1,189 @@
+const PracticeComponent = {
+  init(onComplete) {
+    this.onComplete = onComplete;
+    this.currentWords = [];
+    this.currentIndex = 0;
+    this.results = [];
+    this.startTime = null;
+    this.wordsForSession = [];
+    
+    // DOM elements
+    this.progressText = document.getElementById('progress-text');
+    this.progressFill = document.getElementById('progress-fill');
+    this.wordCard = document.getElementById('word-card');
+    this.wordCategory = document.getElementById('word-category');
+    this.wordEnglish = document.getElementById('word-english');
+    this.revealBtn = document.getElementById('reveal-btn');
+    this.wordMeaning = document.getElementById('word-meaning');
+    this.wordExample = document.getElementById('word-example');
+    this.difficultySection = document.getElementById('difficulty-section');
+    
+    // Event listeners
+    this.revealBtn.addEventListener('click', () => this.reveal());
+    document.querySelectorAll('.diff-btn').forEach(btn => {
+      btn.addEventListener('click', () => this.markDifficulty(btn.dataset.difficulty));
+    });
+  },
+  
+  start(wordCount) {
+    this.currentIndex = 0;
+    this.results = [];
+    this.startTime = Date.now();
+    
+    // Select words for this session
+    this.wordsForSession = this.selectWords(wordCount);
+    this.totalWords = this.wordsForSession.length;
+    
+    this.showCurrentWord();
+  },
+  
+  selectWords(count) {
+    const data = StorageManager.getData();
+    const now = new Date();
+    
+    // 1. Words pending review (overdue)
+    const pendingWords = [];
+    if (data && data.words) {
+      data.words.forEach(w => {
+        if (new Date(w.nextReview) <= now) {
+          const predefined = PREDEFINED_WORDS.find(p => p.id === w.wordId);
+          if (predefined) {
+            pendingWords.push({ ...predefined, progress: w });
+          }
+        }
+      });
+    }
+    
+    // 2. New words (never studied)
+    const studiedIds = data && data.words ? data.words.map(w => w.wordId) : [];
+    const newWords = PREDEFINED_WORDS
+      .filter(w => !studiedIds.includes(w.id))
+      .slice(0, count);
+    
+    // 3. Fill remaining with random from studied
+    let remaining = count - pendingWords.length - newWords.length;
+    const availableForReview = [];
+    if (data && data.words) {
+      data.words.forEach(w => {
+        const predefined = PREDEFINED_WORDS.find(p => p.id === w.wordId);
+        if (predefined && !pendingWords.find(pw => pw.id === w.wordId)) {
+          availableForReview.push({ ...predefined, progress: w });
+        }
+      });
+    }
+    
+    // Shuffle and pick
+    const shuffled = availableForReview.sort(() => Math.random() - 0.5);
+    const extraReview = shuffled.slice(0, Math.max(0, remaining));
+    
+    // Combine and shuffle final list
+    const allWords = [...pendingWords, ...newWords, ...extraReview];
+    return allWords.sort(() => Math.random() - 0.5).slice(0, count);
+  },
+  
+  showCurrentWord() {
+    if (this.currentIndex >= this.wordsForSession.length) {
+      this.complete();
+      return;
+    }
+    
+    const word = this.wordsForSession[this.currentIndex];
+    
+    // Update progress
+    this.progressText.textContent = `${this.currentIndex + 1}/${this.totalWords}`;
+    this.progressFill.style.width = `${((this.currentIndex) / this.totalWords) * 100}%`;
+    
+    // Show word
+    this.wordCard.classList.add('animate-slide');
+    this.wordEnglish.textContent = word.english;
+    this.wordCategory.textContent = this.getCategoryName(word.category);
+    
+    // Reset reveal state
+    this.wordMeaning.classList.remove('visible');
+    this.wordExample.classList.remove('visible');
+    this.difficultySection.classList.remove('visible');
+    this.revealBtn.style.display = 'block';
+    this.revealBtn.textContent = '¿Qué significa?';
+    
+    // Remove animation class after it plays
+    setTimeout(() => this.wordCard.classList.remove('animate-slide'), 300);
+  },
+  
+  getCategoryName(category) {
+    const names = {
+      greetings: 'Saludos', family: 'Familia', food: 'Comida', work: 'Trabajo',
+      time: 'Tiempo', house: 'Casa', body: 'Cuerpo', clothing: 'Ropa',
+      transport: 'Transporte', nature: 'Naturaleza', health: 'Salud',
+      emotions: 'Emociones', technology: 'Tecnología', shopping: 'Compras',
+      education: 'Educación'
+    };
+    return names[category] || category;
+  },
+  
+  reveal() {
+    const word = this.wordsForSession[this.currentIndex];
+    
+    this.wordMeaning.textContent = word.spanish;
+    this.wordExample.textContent = `"${word.example}"`;
+    
+    this.wordMeaning.classList.add('visible', 'animate-flip');
+    this.wordExample.classList.add('visible', 'animate-fade-in');
+    this.difficultySection.classList.add('visible', 'animate-fade-in');
+    
+    this.revealBtn.style.display = 'none';
+  },
+  
+  markDifficulty(difficulty) {
+    const word = this.wordsForSession[this.currentIndex];
+    
+    // Save progress
+    StorageManager.saveWordProgress(word.id, difficulty, word.example);
+    
+    // Track result
+    this.results.push({
+      wordId: word.id,
+      english: word.english,
+      spanish: word.spanish,
+      difficulty: difficulty,
+      category: word.category
+    });
+    
+    // Update progress bar
+    this.progressFill.style.width = `${((this.currentIndex + 1) / this.totalWords) * 100}%`;
+    
+    // Next word
+    this.currentIndex++;
+    
+    setTimeout(() => this.showCurrentWord(), 100);
+  },
+  
+  complete() {
+    const duration = Math.round((Date.now() - this.startTime) / 60000); // minutes
+    
+    // Count difficulties
+    const counts = { easy: 0, intermediate: 0, difficult: 0 };
+    this.results.forEach(r => counts[r.difficulty]++);
+    
+    // Save session
+    const sessionData = {
+      wordsStudied: this.results.map(r => r.wordId),
+      duration: duration,
+      completed: true,
+      difficultyCounts: counts
+    };
+    
+    StorageManager.saveSession(sessionData);
+    StorageManager.updateStreak();
+    
+    // Complete
+    if (this.onComplete) {
+      this.onComplete({
+        wordsStudied: this.results.length,
+        duration: duration,
+        difficultyCounts: counts
+      });
+    }
+  }
+};
+
+window.PracticeComponent = PracticeComponent;

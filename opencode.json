@@ -1,0 +1,55 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "orchestrator",
+  "instructions": ["AGENTS.md"],
+  "agent": {
+    "orchestrator": {
+      "mode": "primary",
+      "description": "Agente orquestador que coordina el desarrollo de la app English Reminder. NO edita código, solo delega tareas.",
+      "permission": {
+        "edit": "deny",
+        "bash": "deny"
+      }
+    },
+    "ui-designer": {
+      "mode": "subagent",
+      "description": "Diseñador de interfaz de usuario. Crea diseños intuitivos, modernos y responsivos.",
+      "permission": {
+        "edit": "allow",
+        "bash": "deny"
+      }
+    },
+    "pwa-developer": {
+      "mode": "subagent",
+      "description": "Desarrollador PWA. Configura service worker, manifest, notificaciones push.",
+      "permission": {
+        "edit": "allow",
+        "bash": "deny"
+      }
+    },
+    "frontend-dev": {
+      "mode": "subagent",
+      "description": "Desarrollador frontend. Implementa la lógica de la aplicación y componentes.",
+      "permission": {
+        "edit": "allow",
+        "bash": "deny"
+      }
+    },
+    "data-manager": {
+      "mode": "subagent",
+      "description": "Gestor de datos. Maneja persistencia con localStorage y validaciones.",
+      "permission": {
+        "edit": "allow",
+        "bash": "deny"
+      }
+    },
+    "data-architect": {
+      "mode": "subagent",
+      "description": "Arquitecto de datos. Diseña estructura JSON óptima para localStorage y esquemas de validación.",
+      "permission": {
+        "edit": "allow",
+        "bash": "deny"
+      }
+    }
+  }
+}
