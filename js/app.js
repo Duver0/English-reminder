@@ -11,6 +11,7 @@ const App = {
     SelectorComponent.init((wordCount) => this.onSessionSelect(wordCount));
     PracticeComponent.init((summary) => this.onPracticeComplete(summary));
     SummaryComponent.init();
+    SettingsComponent.init(() => this.showScreen('selector'));
     
     // Setup summary buttons
     document.getElementById('new-session-btn').addEventListener('click', () => this.showScreen('selector'));
@@ -34,6 +35,7 @@ const App = {
         }
       });
       this.showScreen('selector');
+      NotificationManager.scheduleAllReminders();
     }
   },
 
@@ -50,6 +52,9 @@ const App = {
       // Screen-specific setup
       if (screenId === 'selector') {
         SelectorComponent.show();
+      }
+      if (screenId === 'settings') {
+        SettingsComponent.show();
       }
     }
   },

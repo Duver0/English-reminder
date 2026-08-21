@@ -85,7 +85,8 @@ const StorageManager = {
       settings: {
         dailyWordCount: 10,
         notificationsEnabled: false,
-        notificationTime: '09:00'
+        notificationTime: '09:00',
+        reminders: []
       },
       debts: {
         count: 0,
@@ -341,6 +342,120 @@ const StorageManager = {
       console.error('Error al importar datos:', e);
       return false;
     }
+  },
+
+  /**
+   * Obtener todos los recordatorios
+   * @returns {Array}
+   */
+  getReminders() {
+    const data = this.getData();
+    return data && data.settings && data.settings.reminders ? data.settings.reminders : [];
+  },
+
+  /**
+   * Guardar un recordatorio nuevo
+   * @param {Object} reminder
+   * @returns {Object|false}
+   */
+  saveReminder(reminder) {
+    const data = this.getData();
+    if (!data) return false;
+
+    if (!data.settings.reminders) {
+      data.settings.reminders = [];
+    }
+
+    const newReminder = {
+      id: `reminder_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
+      name: reminder.name || 'Recordatorio',
+      time: reminder.time || '09:00',
+      message: reminder.message || '¡Hora de practicar!',
+      enabled: true,
+      days: reminder.days || [1, 2, 3, 4, 5],
+      createdAt: new Date().toISOString()
+    };
+
+    data.settings.reminders.push(newReminder);
+    this.saveData(data);
+    return newReminder;
+  },
+
+  /**
+   * Actualizar un recordatorio
+   * @param {string} id
+   * @param {Object} updates
+   * @returns {boolean}
+   */
+  updateReminder(id, updates) {
+    const data = this.getData();
+    if (!data || !data.settings.reminders) return false;
+
+    const index = data.settings.reminders.findIndex(r => r.id === id);
+    if (index === -1) return false;
+
+    data.settings.reminders[index] = { ...data.settings.reminders[index], ...updates };
+    this.saveData(data);
+    return true;
+  },
+
+  /**
+   * Eliminar un recordatorio
+   * @param {string} id
+   * @returns {boolean}
+   */
+  deleteReminder(id) {
+    const data = this.getData();
+    if (!data || !data.settings.reminders) return false;
+
+    data.settings.reminders = data.settings.reminders.filter(r => r.id !== id);
+    this.saveData(data);
+    return true;
+  },
+
+  /**
+   * Toggle recordatorio (activar/desactivar)
+   * @param {string} id
+   * @returns {boolean|undefined}
+   */
+  toggleReminder(id) {
+    const data = this.getData();
+    if (!data || !data.settings.reminders) return false;
+
+    const reminder = data.settings.reminders.find(r => r.id === id);
+    if (!reminder) return false;
+
+    reminder.enabled = !reminder.enabled;
+    this.saveData(data);
+    return reminder.enabled;
+  },
+
+  /**
+   * Obtener recordatorios activos para un día específico
+   * @param {number} dayOfWeek - 0=domingo, 1=lunes, ..., 6=sábado
+   * @returns {Array}
+   */
+  getActiveRemindersForDay(dayOfWeek) {
+    return this.getReminders().filter(r => r.enabled && r.days.includes(dayOfWeek));
+  },
+
+  /**
+   * Verificar si hay datos antiguos y migrarlos
+   * @returns {void}
+   */
+  migrateData() {
+    const data = this.getData();
+    if (!data) return;
+
+    // Agregar settings si no existe
+    if (!data.settings) {
+      data.settings = { dailyWordCount: 10, notificationsEnabled: false, notificationTime: '09:00', reminders: [] };
+    }
+    if (!data.settings.reminders) {
+      data.settings.reminders = [];
+    }
+
+    this.saveData(data);
   },
 
   /**

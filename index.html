@@ -38,6 +38,7 @@
     <div class="selector-content">
       <div class="selector-header">
         <h2 class="selector-greeting" id="greeting"></h2>
+        <button class="settings-btn" id="settings-btn">⚙️</button>
       </div>
       
       <div id="debt-alert" class="debt-alert">
@@ -175,6 +176,77 @@
     </div>
   </div>
 
+  <!-- Settings Screen -->
+  <div id="settings-screen" class="screen">
+    <div class="settings-content">
+      <div class="settings-header">
+        <button class="back-btn" id="settings-back-btn">← Volver</button>
+        <h2 class="settings-title">Configuración</h2>
+      </div>
+      
+      <!-- Notification Settings -->
+      <div class="settings-section">
+        <h3 class="section-title">🔔 Notificaciones</h3>
+        <p class="section-desc">Crea recordatorios personalizados para practicar</p>
+        
+        <div id="reminders-list" class="reminders-list">
+          <!-- Reminders will be rendered here -->
+        </div>
+        
+        <button class="btn-add-reminder" id="add-reminder-btn">
+          + Agregar recordatorio
+        </button>
+      </div>
+      
+      <!-- Add/Edit Reminder Modal -->
+      <div id="reminder-modal" class="modal hidden">
+        <div class="modal-content">
+          <h3 class="modal-title" id="modal-title">Nuevo recordatorio</h3>
+          
+          <div class="form-group">
+            <label class="form-label">Nombre</label>
+            <input type="text" id="reminder-name" class="form-input" placeholder="Ej: Practicar en la mañana" maxlength="30">
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Hora</label>
+            <input type="time" id="reminder-time" class="form-input" value="09:00">
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Mensaje personalizado</label>
+            <input type="text" id="reminder-message" class="form-input" placeholder="¡Hora de practicar! 📚" maxlength="100">
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Días de la semana</label>
+            <div class="days-selector" id="days-selector">
+              <button class="day-btn" data-day="1">L</button>
+              <button class="day-btn" data-day="2">M</button>
+              <button class="day-btn" data-day="3">M</button>
+              <button class="day-btn" data-day="4">J</button>
+              <button class="day-btn" data-day="5">V</button>
+              <button class="day-btn" data-day="6">S</button>
+              <button class="day-btn" data-day="0">D</button>
+            </div>
+          </div>
+          
+          <div class="modal-actions">
+            <button class="btn-cancel" id="modal-cancel-btn">Cancelar</button>
+            <button class="btn-save" id="modal-save-btn">Guardar</button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Data Management -->
+      <div class="settings-section">
+        <h3 class="section-title">💾 Datos</h3>
+        <button class="btn-secondary" id="export-btn">Exportar datos</button>
+        <button class="btn-danger" id="clear-data-btn">Borrar todo el progreso</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Botón de instalación -->
   <button id="install-btn" class="install-btn">
     <span>📱</span> Instalar app
@@ -191,6 +263,7 @@
   <script src="js/components/selector.js"></script>
   <script src="js/components/practice.js"></script>
   <script src="js/components/summary.js"></script>
+  <script src="js/components/settings.js"></script>
   <script src="js/app.js"></script>
   <script>
     // Register Service Worker

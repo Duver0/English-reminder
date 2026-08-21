@@ -37,6 +37,16 @@ const SelectorComponent = {
     if (this.sessionBtns.length > 0) {
       this.sessionBtns[0].classList.add('active');
     }
+    
+    // Settings button
+    const settingsBtn = document.getElementById('settings-btn');
+    if (settingsBtn) {
+      settingsBtn.addEventListener('click', () => {
+        if (window.App) {
+          window.App.showScreen('settings');
+        }
+      });
+    }
   },
   
   updateMixSlider() {
