@@ -29,10 +29,13 @@ const PracticeComponent = {
     this.currentIndex = 0;
     this.results = [];
     this.startTime = Date.now();
-    this.totalWords = totalWords;
     
     // Select words for this session with mix
     this.wordsForSession = this.selectWords(totalWords, newWordsCount, reviewWordsCount);
+    
+    // Adjust totalWords to the actual number of words selected
+    // (in case fewer words were available than requested)
+    this.totalWords = this.wordsForSession.length;
     
     this.showCurrentWord();
   },
@@ -40,53 +43,76 @@ const PracticeComponent = {
   selectWords(totalCount, newCount, reviewCount) {
     const data = StorageManager.getData();
     const now = new Date();
+    const selectedIds = new Set();
+    const result = [];
+    
+    // Helper to add words to result without duplicates
+    const addWords = (words, count) => {
+      for (const w of words) {
+        if (result.length >= count) break;
+        if (!selectedIds.has(w.id)) {
+          selectedIds.add(w.id);
+          result.push(w);
+        }
+      }
+    };
     
     // 1. New words (never studied)
     const studiedIds = data && data.words ? data.words.map(w => w.wordId) : [];
-    const newWords = PREDEFINED_WORDS
+    const availableNew = PREDEFINED_WORDS
       .filter(w => !studiedIds.includes(w.id))
-      .sort(() => Math.random() - 0.5)
-      .slice(0, newCount);
+      .sort(() => Math.random() - 0.5);
     
-    // 2. Words pending review (overdue)
-    const pendingWords = [];
+    addWords(availableNew, newCount);
+    
+    // 2. Words pending review (overdue) — must exist in PREDEFINED_WORDS
+    const pendingReview = [];
     if (data && data.words) {
       data.words
         .filter(w => new Date(w.nextReview) <= now)
         .sort(() => Math.random() - 0.5)
         .forEach(w => {
-          if (pendingWords.length < reviewCount) {
-            const predefined = PREDEFINED_WORDS.find(p => p.id === w.wordId);
-            if (predefined) {
-              pendingWords.push({ ...predefined, progress: w });
-            }
+          const predefined = PREDEFINED_WORDS.find(p => p.id === w.wordId);
+          if (predefined && !selectedIds.has(predefined.id)) {
+            pendingReview.push({ ...predefined, progress: w });
           }
         });
     }
+    addWords(pendingReview, newCount + reviewCount);
     
-    // 3. Fill remaining review slots with studied words
-    let remaining = reviewCount - pendingWords.length;
-    if (remaining > 0 && data && data.words) {
-      const studied = data.words
-        .filter(w => new Date(w.nextReview) > now && !pendingWords.find(pw => pw.id === w.wordId))
+    // 3. Fill remaining review slots with studied words not yet overdue
+    if (data && data.words) {
+      const studiedNotOverdue = data.words
+        .filter(w => new Date(w.nextReview) > now)
         .sort(() => Math.random() - 0.5)
-        .slice(0, remaining);
+        .map(w => {
+          const predefined = PREDEFINED_WORDS.find(p => p.id === w.wordId);
+          return predefined ? { ...predefined, progress: w } : null;
+        })
+        .filter(Boolean);
       
-      studied.forEach(w => {
-        const predefined = PREDEFINED_WORDS.find(p => p.id === w.wordId);
-        if (predefined) {
-          pendingWords.push({ ...predefined, progress: w });
-        }
-      });
+      addWords(studiedNotOverdue, newCount + reviewCount);
     }
     
-    // Combine and shuffle
-    const allWords = [...newWords, ...pendingWords];
-    return allWords.sort(() => Math.random() - 0.5).slice(0, totalCount);
+    // 4. If still not enough words, fill with any remaining new/available words
+    if (result.length < totalCount) {
+      addWords(availableNew, totalCount);
+    }
+    
+    // 5. Last resort: fill with any PREDEFINED_WORDS not yet selected
+    if (result.length < totalCount) {
+      const remaining = PREDEFINED_WORDS
+        .filter(w => !selectedIds.has(w.id))
+        .sort(() => Math.random() - 0.5);
+      addWords(remaining, totalCount);
+    }
+    
+    // Shuffle and return up to totalCount
+    return result.sort(() => Math.random() - 0.5).slice(0, totalCount);
   },
   
   showCurrentWord() {
-    if (this.currentIndex >= this.wordsForSession.length) {
+    if (this.currentIndex >= this.wordsForSession.length || this.totalWords === 0) {
       this.complete();
       return;
     }
