@@ -25,60 +25,64 @@ const PracticeComponent = {
     });
   },
   
-  start(wordCount) {
+  start(totalWords, newWordsCount, reviewWordsCount) {
     this.currentIndex = 0;
     this.results = [];
     this.startTime = Date.now();
+    this.totalWords = totalWords;
     
-    // Select words for this session
-    this.wordsForSession = this.selectWords(wordCount);
-    this.totalWords = this.wordsForSession.length;
+    // Select words for this session with mix
+    this.wordsForSession = this.selectWords(totalWords, newWordsCount, reviewWordsCount);
     
     this.showCurrentWord();
   },
   
-  selectWords(count) {
+  selectWords(totalCount, newCount, reviewCount) {
     const data = StorageManager.getData();
     const now = new Date();
     
-    // 1. Words pending review (overdue)
-    const pendingWords = [];
-    if (data && data.words) {
-      data.words.forEach(w => {
-        if (new Date(w.nextReview) <= now) {
-          const predefined = PREDEFINED_WORDS.find(p => p.id === w.wordId);
-          if (predefined) {
-            pendingWords.push({ ...predefined, progress: w });
-          }
-        }
-      });
-    }
-    
-    // 2. New words (never studied)
+    // 1. New words (never studied)
     const studiedIds = data && data.words ? data.words.map(w => w.wordId) : [];
     const newWords = PREDEFINED_WORDS
       .filter(w => !studiedIds.includes(w.id))
-      .slice(0, count);
+      .sort(() => Math.random() - 0.5)
+      .slice(0, newCount);
     
-    // 3. Fill remaining with random from studied
-    let remaining = count - pendingWords.length - newWords.length;
-    const availableForReview = [];
+    // 2. Words pending review (overdue)
+    const pendingWords = [];
     if (data && data.words) {
-      data.words.forEach(w => {
+      data.words
+        .filter(w => new Date(w.nextReview) <= now)
+        .sort(() => Math.random() - 0.5)
+        .forEach(w => {
+          if (pendingWords.length < reviewCount) {
+            const predefined = PREDEFINED_WORDS.find(p => p.id === w.wordId);
+            if (predefined) {
+              pendingWords.push({ ...predefined, progress: w });
+            }
+          }
+        });
+    }
+    
+    // 3. Fill remaining review slots with studied words
+    let remaining = reviewCount - pendingWords.length;
+    if (remaining > 0 && data && data.words) {
+      const studied = data.words
+        .filter(w => new Date(w.nextReview) > now && !pendingWords.find(pw => pw.id === w.wordId))
+        .sort(() => Math.random() - 0.5)
+        .slice(0, remaining);
+      
+      studied.forEach(w => {
         const predefined = PREDEFINED_WORDS.find(p => p.id === w.wordId);
-        if (predefined && !pendingWords.find(pw => pw.id === w.wordId)) {
-          availableForReview.push({ ...predefined, progress: w });
+        if (predefined) {
+          pendingWords.push({ ...predefined, progress: w });
         }
       });
     }
     
-    // Shuffle and pick
-    const shuffled = availableForReview.sort(() => Math.random() - 0.5);
-    const extraReview = shuffled.slice(0, Math.max(0, remaining));
-    
-    // Combine and shuffle final list
-    const allWords = [...pendingWords, ...newWords, ...extraReview];
-    return allWords.sort(() => Math.random() - 0.5).slice(0, count);
+    // Combine and shuffle
+    const allWords = [...newWords, ...pendingWords];
+    return allWords.sort(() => Math.random() - 0.5).slice(0, totalCount);
   },
   
   showCurrentWord() {

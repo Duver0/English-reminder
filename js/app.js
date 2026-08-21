@@ -68,9 +68,11 @@ const App = {
   },
 
   onSessionSelect(wordCount) {
+    // Get mix settings from selector
+    const mix = SelectorComponent.getMixSettings();
     this.sessionStartTime = Date.now();
     this.showScreen('practice');
-    PracticeComponent.start(wordCount);
+    PracticeComponent.start(mix.totalWords, mix.newWords, mix.reviewWords);
   },
 
   onPracticeComplete(summary) {

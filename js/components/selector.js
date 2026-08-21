@@ -2,13 +2,58 @@ const SelectorComponent = {
   init(onSelect) {
     this.onSelect = onSelect;
     this.sessionBtns = document.querySelectorAll('.session-btn');
+    this.mixSlider = document.getElementById('mix-slider');
+    this.mixValue = document.getElementById('mix-value');
+    this.mixDescription = document.getElementById('mix-description');
+    this.mixSection = document.getElementById('mix-section');
+    this.selectedCount = 10;
     
     this.sessionBtns.forEach(btn => {
       btn.addEventListener('click', () => {
-        const count = parseInt(btn.dataset.count);
-        if (this.onSelect) this.onSelect(count);
+        // Remove active from all
+        this.sessionBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        
+        this.selectedCount = parseInt(btn.dataset.count);
+        this.updateMixSlider();
       });
     });
+    
+    if (this.mixSlider) {
+      this.mixSlider.addEventListener('input', () => this.updateMixDisplay());
+    }
+    
+    // Set default active
+    if (this.sessionBtns.length > 0) {
+      this.sessionBtns[0].classList.add('active');
+    }
+  },
+  
+  updateMixSlider() {
+    if (!this.mixSlider) return;
+    
+    this.mixSlider.max = this.selectedCount;
+    
+    // Default: half new, half review
+    const defaultValue = Math.min(5, this.selectedCount);
+    this.mixSlider.value = defaultValue;
+    
+    this.updateMixDisplay();
+  },
+  
+  updateMixDisplay() {
+    const newCount = parseInt(this.mixSlider.value);
+    const reviewCount = this.selectedCount - newCount;
+    
+    this.mixValue.textContent = newCount;
+    
+    if (newCount === 0) {
+      this.mixDescription.textContent = `${reviewCount} repeticiones`;
+    } else if (reviewCount === 0) {
+      this.mixDescription.textContent = `${newCount} palabras nuevas`;
+    } else {
+      this.mixDescription.textContent = `${newCount} nuevas + ${reviewCount} repeticiones`;
+    }
   },
   
   show() {
@@ -31,6 +76,18 @@ const SelectorComponent = {
     } else {
       debtAlert.classList.remove('visible');
     }
+    
+    // Update mix slider with available count
+    this.selectedCount = 10;
+    this.updateMixSlider();
+  },
+  
+  getMixSettings() {
+    return {
+      totalWords: this.selectedCount,
+      newWords: parseInt(this.mixSlider ? this.mixSlider.value : 5),
+      reviewWords: this.selectedCount - parseInt(this.mixSlider ? this.mixSlider.value : 5)
+    };
   }
 };
 
