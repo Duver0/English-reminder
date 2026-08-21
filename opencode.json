@@ -50,6 +50,14 @@
         "edit": "allow",
         "bash": "deny"
       }
+    },
+    "mobile-responsive": {
+      "mode": "subagent",
+      "description": "Especialista en diseño responsive y mobile-first para todos los tamaños de pantalla.",
+      "permission": {
+        "edit": "allow",
+        "bash": "deny"
+      }
     }
   }
 }
