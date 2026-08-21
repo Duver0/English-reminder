@@ -1,19 +1,21 @@
-const CACHE_NAME = 'engreminder-v1';
+const CACHE_NAME = 'engreminder-v2';
+
+// Usar rutas relativas (./) para que funcione en GitHub Pages (subcarpeta) y local
 const STATIC_ASSETS = [
-  '/',
-  '/index.html',
-  '/css/styles.css',
-  '/js/app.js',
-  '/js/data/words.js',
-  '/js/utils/storage.js',
-  '/js/utils/notifications.js',
-  '/js/components/welcome.js',
-  '/js/components/selector.js',
-  '/js/components/practice.js',
-  '/js/components/summary.js',
-  '/icons/icon-192x192.png',
-  '/icons/icon-512x512.png',
-  '/manifest.json'
+  './',
+  './index.html',
+  './css/styles.css',
+  './js/app.js',
+  './js/data/words.js',
+  './js/utils/storage.js',
+  './js/utils/notifications.js',
+  './js/components/welcome.js',
+  './js/components/selector.js',
+  './js/components/practice.js',
+  './js/components/summary.js',
+  './icons/icon-192x192.png',
+  './icons/icon-512x512.png',
+  './manifest.json'
 ];
 
 // INSTALL - Precache
@@ -45,7 +47,7 @@ self.addEventListener('fetch', (event) => {
       .then((cached) => cached || fetch(event.request))
       .catch(() => {
         if (event.request.destination === 'document') {
-          return caches.match('/index.html');
+          return caches.match('./index.html');
         }
       })
   );
