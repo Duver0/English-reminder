@@ -33,7 +33,7 @@
 │     └───────────────────┘   │
 │                             │
 │     ┌───────────────────┐   │
-│     │    COMENZAR  ➜    │   │
+│     │    COMENZAR  Flecha    │   │
 │     └───────────────────┘   │
 │                             │
 │     Aprende 15 palabras     │
@@ -51,10 +51,10 @@
 
 ```
 ┌─────────────────────────────┐
-│  Hola, [Nombre]        ⚙️  │
+│  Hola, [Nombre]        Configuración │
 │                             │
 │  ┌───────────────────────┐  │
-│  │  ⚠️ Deudas pendientes │  │
+│  │  Advertencia Deudas pendientes │  │
 │  │  5 palabras por repasar│  │
 │  └───────────────────────┘  │
 │                             │
@@ -72,7 +72,7 @@
 │  │      30 palabras      │  │
 │  └───────────────────────┘  │
 │                             │
-│  📊 Racha actual: 5 días    │
+│  Racha actual: 5 días    │
 │                             │
 └─────────────────────────────┘
 ```
@@ -81,7 +81,7 @@
 - Alerta de deudas pendientes (si existen)
 - 3 botones de tamaño de sesión: 10, 20, 30 palabras
 - Indicador de racha actual
-- Icono de configuración (⚙️)
+- Icono de configuración (Configuración)
 
 ### 2.3 Pantalla de Práctica
 
@@ -136,17 +136,17 @@
 ```
 ┌─────────────────────────────┐
 │                             │
-│         🎉                  │
+│         ¡Éxito!                  │
 │                             │
 │    ¡Sesión Completada!      │
 │                             │
 │  ┌───────────────────────┐  │
-│  │  📚 10 palabras       │  │
+│  │  10 palabras       │  │
 │  │     aprendidas        │  │
 │  │                       │  │
 │  │  ⏱️ 12 minutos        │  │
 │  │                       │  │
-│  │  🔥 Racha: 6 días     │  │
+│  │  Racha: 6 días     │  │
 │  │                       │  │
 │  │  ⭐ 7 Fáciles         │  │
 │  │  ⭐⭐ 2 Intermedias   │  │
@@ -154,11 +154,11 @@
 │  └───────────────────────┘  │
 │                             │
 │  ┌───────────────────────┐  │
-│  │   Sesión completada ✓ │  │
+│  │   Sesión completada Completada │  │
 │  └───────────────────────┘  │
 │                             │
 │  ┌───────────────────────┐  │
-│  │  🏠 Volver al inicio  │  │
+│  │  Inicio                │  │
 │  └───────────────────────┘  │
 └─────────────────────────────┘
 ```

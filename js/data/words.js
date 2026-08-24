@@ -362,7 +362,152 @@ const PREDEFINED_WORDS = [
   { id: 'education_17', english: 'Diploma', spanish: 'Diploma', category: 'education', example: 'She received her diploma last week.' },
   { id: 'education_18', english: 'Knowledge', spanish: 'Conocimiento', category: 'education', example: 'Knowledge is power.' },
   { id: 'education_19', english: 'Research', spanish: 'Investigacion', category: 'education', example: 'I am doing research for my thesis.' },
-  { id: 'education_20', english: 'Graduate', spanish: 'Graduado', category: 'education', example: 'He will graduate next year.' }
+  { id: 'education_20', english: 'Graduate', spanish: 'Graduado', category: 'education', example: 'He will graduate next year.' },
+  
+  // ============================================
+  // 16. GRAMMAR - Contractions (2 words)
+  // ============================================
+  { id: 'grammar_contraction_its', english: "it's", spanish: 'es', category: 'contractions', example: "It's time to go" },
+  { id: 'grammar_contraction_dont', english: "don't", spanish: 'no haga', example: "Don't worry about it" },
+
+  // ============================================
+  // 17. GRAMMAR - Prepositions (10 words)
+  // ============================================
+  { id: 'grammar_preposition_of', english: 'of', spanish: 'de', example: "Sort of the book" },
+  { id: 'grammar_preposition_to', english: 'to', spanish: 'a', example: "Going to the store" },
+  { id: 'grammar_preposition_in', english: 'in', spanish: 'en', example: "In the house" },
+  { id: 'grammar_preposition_for', english: 'for', spanish: 'para', example: "Wait for me" },
+  { id: 'grammar_preposition_on', english: 'on', spanish: 'sobre', example: "On the table" },
+  { id: 'grammar_preposition_with', english: 'with', spanish: 'con', example: "With you" },
+  { id: 'grammar_preposition_at', english: 'at', spanish: 'a', example: "At the door" },
+  { id: 'grammar_preposition_from', english: 'from', spanish: 'desde', example: "From the city" },
+  { id: 'grammar_preposition_by', english: 'by', spanish: 'por', example: "By the way" },
+  { id: 'grammar_preposition_about', english: 'about', spanish: 'sobre', example: "Think about it" },
+
+  // ============================================
+  // 18. GRAMMAR - Conjunctions (6 words)
+  // ============================================
+  { id: 'grammar_conjunction_and', english: 'and', spanish: 'y', example: "Bread and butter" },
+  { id: 'grammar_conjunction_or', english: 'or', spanish: 'o', example: "Fish or meat" },
+  { id: 'grammar_conjunction_but', english: 'but', spanish: 'pero', example: "Big but slow" },
+  { id: 'grammar_conjunction_if', english: 'if', spanish: 'si', example: "If it rains" },
+  { id: 'grammar_conjunction_than', english: 'than', spanish: 'que', example: "Better than before" },
+  { id: 'grammar_conjunction_because', english: 'because', spanish: 'porque', example: "Because I said so" },
+
+  // ============================================
+  // 19. GRAMMAR - Pronouns (6 words)
+  // ============================================
+  { id: 'grammar_pronoun_you', english: 'you', spanish: 'tú', example: "Are you okay?" },
+  { id: 'grammar_pronoun_I', english: 'I', spanish: 'yo', example: "I am fine" },
+  { id: 'grammar_pronoun_we', english: 'we', spanish: 'nosotros', example: "We are happy" },
+  { id: 'grammar_pronoun_they', english: 'they', spanish: 'ellos/ellas', example: "They are here" },
+  { id: 'grammar_pronoun_it', english: 'it', spanish: 'ello', example: "It is good" },
+  { id: 'grammar_pronoun_my', english: 'my', spanish: 'mi', example: "This is my book" },
+
+  // ============================================
+  // 20. GRAMMAR - Verbs (15 words)
+  // ============================================
+  { id: 'grammar_verb_is', english: 'is', spanish: 'es', example: "She is nice" },
+  { id: 'grammar_verb_was', english: 'was', spanish: 'era', example: "He was here" },
+  { id: 'grammar_verb_are', english: 'are', spanish: 'son', example: "They are good" },
+  { id: 'grammar_verb_have', english: 'have', spanish: 'tiene', example: "I have a cat" },
+  { id: 'grammar_verb_do', english: 'do', spanish: 'hago', example: "Do you know?" },
+  { id: 'grammar_verb_make', english: 'make', spanish: 'hace', example: "Make a wish" },
+  { id: 'grammar_verb_go', english: 'go', spanish: 've', example: "Go home" },
+  { id: 'grammar_verb_see', english: 'see', spanish: 'veo', example: "I see the sky" },
+  { id: 'grammar_verb_come', english: 'come', spanish: 'viene', example: "Come here" },
+  { id: 'grammar_verb_know', english: 'know', spanish: 'sabe', example: "I know the answer" },
+  { id: 'grammar_verb_want', english: 'want', spanish: 'quiere', example: "I want water" },
+  { id: 'grammar_verb_take', english: 'take', spanish: 'toma', example: "Take it" },
+  { id: 'grammar_verb_give', english: 'give', spanish: 'da', example: "Give me that" },
+  { id: 'grammar_verb_use', english: 'use', spanish: 'usa', example: "Use it" },
+  { id: 'grammar_verb_find', english: 'find', spanish: 'encuentra', example: "Find the way" },
+  { id: 'grammar_verb_think', english: 'think', spanish: 'piensa', example: "Think about it" },
+
+  // ============================================
+  // 21. GRAMMAR - Nouns (45 words)
+  // ============================================
+  { id: 'grammar_noun_word', english: 'word', spanish: 'palabra', example: "What word is this?" },
+  { id: 'grammar_noun_number', english: 'number', spanish: 'numero', example: "My number is 5" },
+  { id: 'grammar_noun_way', english: 'way', spanish: 'manera', example: "In this way" },
+  { id: 'grammar_noun_people', english: 'people', spanish: 'personas', example: "People are nice" },
+  { id: 'grammar_noun_part', english: 'part', spanish: 'parte', example: "All part" },
+  { id: 'grammar_noun_sound', english: 'sound', spanish: 'sonido', example: "Loud sound" },
+  { id: 'grammar_noun_place', english: 'place', spanish: 'lugar', example: "This place" },
+  { id: 'grammar_noun_thing', english: 'thing', spanish: 'cosa', example: "Such a thing" },
+  { id: 'grammar_noun_name', english: 'name', spanish: 'nombre', example: "My name is..." },
+  { id: 'grammar_noun_sentence', english: 'sentence', spanish: 'frase', example: "Long sentence" },
+  { id: 'grammar_noun_man', english: 'man', spanish: 'hombre', example: "Brave man" },
+  { id: 'grammar_noun_line', english: 'line', spanish: 'linea', example: "Draw a line" },
+  { id: 'grammar_noun_boy', english: 'boy', spanish: 'chico', example: "Happy boy" },
+  { id: 'grammar_noun_farm', english: 'farm', spanish: 'granja', example: "On the farm" },
+  { id: 'grammar_noun_end', english: 'end', spanish: 'fin', example: "The end" },
+  { id: 'grammar_noun_men', english: 'men', spanish: 'hombres', example: "Funny men" },
+  { id: 'grammar_noun_land', english: 'land', spanish: 'tierra', example: "Our land" },
+  { id: 'grammar_noun_home', english: 'home', spanish: 'hogar', example: "Sweet home" },
+  { id: 'grammar_noun_picture', english: 'picture', spanish: 'imagen', example: "Nice picture" },
+  { id: 'grammar_noun_air', english: 'air', spanish: 'aire', example: "Fresh air" },
+  { id: 'grammar_noun_page', english: 'page', spanish: 'pagina', example: "Turn the page" },
+  { id: 'grammar_noun_letter', english: 'letter', spanish: 'letra', example: "Write a letter" },
+  { id: 'grammar_noun_point', english: 'point', spanish: 'punto', example: "Main point" },
+  { id: 'grammar_noun_answer', english: 'answer', spanish: 'respuesta', example: "Correct answer" },
+  { id: 'grammar_noun_America', english: 'America', spanish: 'America', example: "In America" },
+  { id: 'grammar_noun_world', english: 'world', spanish: 'mundo', example: "World peace" },
+  { id: 'grammar_noun_food', english: 'food', spanish: 'comida', example: "Favorite food" },
+  { id: 'grammar_noun_country', english: 'country', spanish: 'pais', example: "My country" },
+  { id: 'grammar_noun_plant', english: 'plant', spanish: 'planta', example: "Green plant" },
+  { id: 'grammar_noun_city', english: 'city', spanish: 'ciudad', example: "Big city" },
+  { id: 'grammar_noun_earth', english: 'earth', spanish: 'tierra', example: "Solid earth" },
+  { id: 'grammar_noun_story', english: 'story', spanish: 'historia', example: "True story" },
+  { id: 'grammar_noun_example', english: 'example', spanish: 'ejemplo', example: "Good example" },
+  { id: 'grammar_noun_life', english: 'life', spanish: 'vida', example: "Short life" },
+  { id: 'grammar_noun_group', english: 'group', spanish: 'grupo', example: "Working group" },
+  { id: 'grammar_noun_side', english: 'side', spanish: 'lado', example: "Left side" },
+  { id: 'grammar_noun_feet', english: 'feet', spanish: 'pies', example: "Cold feet" },
+  { id: 'grammar_noun_mile', english: 'mile', spanish: 'milla', example: "One mile" },
+  { id: 'grammar_noun_sea', english: 'sea', spanish: 'mar', example: "Stormy sea" },
+  { id: 'grammar_noun_state', english: 'state', spanish: 'estado', example: "Free state" },
+  { id: 'grammar_noun_idea', english: 'idea', spanish: 'idea', example: "New idea" },
+  { id: 'grammar_noun_Indian', english: 'Indian', spanish: 'indio', example: "Indian chief" },
+  { id: 'grammar_noun_girl', english: 'girl', spanish: 'chica', example: "Pretty girl" },
+  { id: 'grammar_noun_list', english: 'list', spanish: 'lista', example: "Shopping list" },
+  { id: 'grammar_noun_song', english: 'song', spanish: 'cancion', example: "Nice song" },
+
+  // ============================================
+  // 22. GRAMMAR - Adjectives (18 words)
+  // ============================================
+  { id: 'grammar_adjective_good', english: 'good', spanish: 'bueno', example: "Good job" },
+  { id: 'grammar_adjective_new', english: 'new', spanish: 'nuevo', example: "New day" },
+  { id: 'grammar_adjective_big', english: 'big', spanish: 'grande', example: "Big house" },
+  { id: 'grammar_adjective_small', english: 'small', spanish: 'pequeño', example: "Small dog" },
+  { id: 'grammar_adjective_long', english: 'long', spanish: 'largo', example: "Long time" },
+  { id: 'grammar_adjective_high', english: 'high', spanish: 'alto', example: "High mountain" },
+  { id: 'grammar_adjective_old', english: 'old', spanish: 'viejo', example: "Old man" },
+  { id: 'grammar_adjective_young', english: 'young', spanish: 'joven', example: "Young man" },
+  { id: 'grammar_adjective_many', english: 'many', spanish: 'mucho', example: "Many people" },
+  { id: 'grammar_adjective_more', english: 'more', spanish: 'más', example: "More time" },
+  { id: 'grammar_adjective_right', english: 'right', spanish: 'derecho', example: "Turn right" },
+  { id: 'grammar_adjective_left', english: 'left', spanish: 'izquierdo', example: "Left side" },
+  { id: 'grammar_adjective_first', english: 'first', spanish: 'primero', example: "First place" },
+  { id: 'grammar_adjective_last', english: 'last', spanish: 'último', example: "Last time" },
+  { id: 'grammar_adjective_own', english: 'own', spanish: 'propio', example: "Own house" },
+  { id: 'grammar_adjective_same', english: 'same', spanish: 'mismo', example: "Same color" },
+  { id: 'grammar_adjective_different', english: 'different', spanish: 'diferente', example: "Very different" },
+  { id: 'grammar_adjective_several', english: 'several', spanish: 'various', example: "Several items" },
+
+  // ============================================
+  // 23. GRAMMAR - Adverbs (10 words)
+  // ============================================
+  { id: 'grammar_adverb_not', english: 'not', spanish: 'no', example: "Not now" },
+  { id: 'grammar_adverb_when', english: 'when', spanish: 'cuando', example: "When are you coming?" },
+  { id: 'grammar_adverb_how', english: 'how', spanish: 'cómo', example: "How are you?" },
+  { id: 'grammar_adverb_very', english: 'very', spanish: 'muy', example: "Very good" },
+  { id: 'grammar_adverb_just', english: 'just', spanish: 'justo', example: "Just here" },
+  { id: 'grammar_adverb_only', english: 'only', spanish: 'solo', example: "Only one" },
+  { id: 'grammar_adverb_together', english: 'together', spanish: 'juntos', example: "Eat together" },
+  { id: 'grammar_adverb_really', english: 'really', spanish: 'realmente', example: "Really good" },
+  { id: 'grammar_adverb_almost', english: 'almost', spanish: 'casi', example: "Almost done" },
+  { id: 'grammar_adverb_soon', english: 'soon', spanish: 'pronto', example: "Come soon" },
 ];
 
 // Make available globally

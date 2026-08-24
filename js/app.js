@@ -29,13 +29,18 @@ const App = {
       this.showScreen('welcome');
     } else {
       // User exists, go to selector
-      NotificationManager.requestPermission().then(() => {
-        if (NotificationManager.isEnabled()) {
+      NotificationManager.requestPermission().then(granted => {
+        if (granted) {
           NotificationManager.scheduleDailyReminder(9, 0);
+          NotificationManager.scheduleAllReminders();
+        } else if (NotificationManager.hasPreviouslyDenied()) {
+          // User previously denied permission - skip scheduling
+          console.log('Notification permission denied - skipping reminders');
         }
+        // If permission is 'default' (shouldn't happen here but safety check)
+        // reminders won't be scheduled until permission is granted
       });
       this.showScreen('selector');
-      NotificationManager.scheduleAllReminders();
     }
   },
 
@@ -67,6 +72,10 @@ const App = {
       NotificationManager.requestPermission().then(granted => {
         if (granted) {
           NotificationManager.scheduleDailyReminder(9, 0);
+          NotificationManager.scheduleAllReminders();
+        } else if (NotificationManager.hasPreviouslyDenied()) {
+          // User previously denied permission - show warning
+          console.log('Notification permission denied - reminders disabled');
         }
       });
     }, 1000);
@@ -95,7 +104,7 @@ const App = {
     const milestones = [10, 25, 50, 100, 200, 300];
     if (milestones.includes(stats.totalWordsLearned)) {
       NotificationManager.showAchievement(
-        `¡Has aprendido ${stats.totalWordsLearned} palabras! Sigue así 💪`
+        `¡Has aprendido ${stats.totalWordsLearned} palabras! Sigue así Excelente progreso`
       );
     }
   },

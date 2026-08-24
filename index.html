@@ -11,8 +11,8 @@
   <title>English Reminder</title>
   
   <link rel="manifest" href="manifest.json">
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192x192.png">
-  <link rel="apple-touch-icon" href="icons/icon-192x192.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon.svg">
+  <link rel="apple-touch-icon" href="icons/icon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
@@ -136,13 +136,12 @@
   <!-- Pantalla 4 - Summary -->
   <div id="summary-screen" class="screen">
     <div class="summary-container">
-      <div class="summary-emoji">🎉</div>
       <h2 class="summary-title">¡Sesión Completada!</h2>
       
       <div class="summary-card">
         <div class="summary-row">
           <span><span class="icon">📚</span> Palabras aprendidas</span>
-          <span class="value" id="summary-words">0</span>
+          <span class="value" id="summary-total-words">0</span>
         </div>
         <div class="summary-row">
           <span><span class="icon">⏱️</span> Tiempo</span>
@@ -157,15 +156,18 @@
       <div class="summary-difficulty">
         <div class="diff-stat easy">
           <div class="count" id="summary-easy">0</div>
-          <div class="label">⭐ Fáciles</div>
+          <div class="label">⭐</div>
+          <div class="label">Fáciles</div>
         </div>
         <div class="diff-stat medium">
           <div class="count" id="summary-medium">0</div>
-          <div class="label">⭐⭐ Intermedias</div>
+          <div class="label">⭐⭐</div>
+          <div class="label">Intermedias</div>
         </div>
         <div class="diff-stat hard">
           <div class="count" id="summary-hard">0</div>
-          <div class="label">⭐⭐⭐ Difíciles</div>
+          <div class="label">⭐⭐⭐</div>
+          <div class="label">Difíciles</div>
         </div>
       </div>
       
@@ -186,7 +188,7 @@
       
       <!-- Notification Settings -->
       <div class="settings-section">
-        <h3 class="section-title">🔔 Notificaciones</h3>
+        <h3 class="section-title">Notificaciones</h3>
         <p class="section-desc">Crea recordatorios personalizados para practicar</p>
         
         <div id="reminders-list" class="reminders-list">
@@ -215,7 +217,7 @@
           
           <div class="form-group">
             <label class="form-label">Mensaje personalizado</label>
-            <input type="text" id="reminder-message" class="form-input" placeholder="¡Hora de practicar! 📚" maxlength="100">
+            <input type="text" id="reminder-message" class="form-input" placeholder="¡Hora de practicar! Hora de practicar" maxlength="100">
           </div>
           
           <div class="form-group">
@@ -249,7 +251,7 @@
 
   <!-- Botón de instalación -->
   <button id="install-btn" class="install-btn">
-    <span>📱</span> Instalar app
+    <span>App</span> Instalar app
   </button>
 
   <!-- Contenedor de confetti -->

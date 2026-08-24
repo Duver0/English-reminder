@@ -20,7 +20,7 @@
 │     └───────────────────┘   │
 │                             │
 │     ┌───────────────────┐   │
-│     │    COMENZAR  ➜    │   │
+│     │    COMENZAR  Siguiente    │   │
 │     └───────────────────┘   │
 │                             │
 │     Aprende 15 palabras     │
@@ -37,10 +37,10 @@
 
 ```
 ┌─────────────────────────────┐
-│  Hola, [Nombre]        ⚙️  │
+│  Hola, [Nombre]        Configuración  │
 │                             │
 │  ┌───────────────────────┐  │
-│  │  ⚠️ Deudas pendientes │  │
+│  │  Advertencia Deudas pendientes │  │
 │  │  5 palabras por repasar│  │
 │  └───────────────────────┘  │
 │                             │
@@ -58,7 +58,7 @@
 │  │      30 palabras      │  │
 │  └───────────────────────┘  │
 │                             │
-│  📊 Racha actual: 5 días    │
+│  Racha actual: 5 días    │
 │                             │
 └─────────────────────────────┘
 ```
@@ -133,17 +133,17 @@ After reveal:
 ┌─────────────────────────────┐
 │                             │
 │                             │
-│         🎉                  │
+│         ¡Éxito!                  │
 │                             │
 │    ¡Sesión Completada!      │
 │                             │
 │  ┌───────────────────────┐  │
-│  │  📚 10 palabras       │  │
+│  │  10 palabras       │  │
 │  │     aprendidas        │  │
 │  │                       │  │
 │  │  ⏱️ 12 minutos        │  │
 │  │                       │  │
-│  │  🔥 Racha: 6 días     │  │
+│  │  Racha: 6 días     │  │
 │  │                       │  │
 │  │  ⭐ 7 Fáciles         │  │
 │  │  ⭐⭐ 2 Intermedias   │  │
@@ -151,11 +151,11 @@ After reveal:
 │  └───────────────────────┘  │
 │                             │
 │  ┌───────────────────────┐  │
-│  │   Sesión completada ✓ │  │
+│  │   Sesión completada Completada │  │
 │  └───────────────────────┘  │
 │                             │
 │  ┌───────────────────────┐  │
-│  │  🏠 Volver al inicio  │  │
+│  │  Inicio Volver al inicio  │  │
 │  └───────────────────────┘  │
 │                             │
 └─────────────────────────────┘

@@ -155,7 +155,7 @@ const STATIC_ASSETS = [
 </head>
 <body>
   <div class="container">
-    <div class="icon">📡</div>
+    <div class="icon">Conexión</div>
     <h1>Sin conexión a internet</h1>
     <p>No puedes acceder a nuevas palabras ahora, pero tu progreso guardado está seguro.</p>
     <button class="retry-btn" onclick="location.reload()">Reintentar</button>
@@ -174,7 +174,7 @@ const STATIC_ASSETS = [
 ```javascript
 {
   title: 'English Reminder',
-  body: '¡Hora de practicar! 📚 Tienes 12 palabras pendientes',
+  body: '¡Hora de practicar! Material de estudio Tienes 12 palabras pendientes',
   icon: '/icons/icon-192x192.png',
   badge: '/icons/badge-72x72.png',
   tag: 'daily-reminder',
@@ -190,7 +190,7 @@ const STATIC_ASSETS = [
 ```javascript
 {
   title: 'English Reminder',
-  body: '¡No pierdas tu racha de 7 días! 💪 Practica ahora',
+  body: '¡No pierdas tu racha de 7 días! Fortaleza Practica ahora',
   icon: '/icons/icon-192x192.png',
   badge: '/icons/badge-72x72.png',
   tag: 'streak-warning',
@@ -204,7 +204,7 @@ const STATIC_ASSETS = [
 #### 3. Logro desbloqueado
 ```javascript
 {
-  title: '¡Logro desbloqueado! 🎉',
+  title: '¡Logro desbloqueado! ¡Éxito!',
   body: '¡Has aprendido 50 palabras! Sigue así',
   icon: '/icons/icon-192x192.png',
   badge: '/icons/badge-72x72.png',
@@ -254,7 +254,7 @@ class NotificationManager {
     const pendingWords = this.getPendingWordsCount();
     if (pendingWords > 0) {
       new Notification('English Reminder', {
-        body: `¡Hora de practicar! 📚 Tienes ${pendingWords} palabras pendientes`,
+        body: `¡Hora de practicar! Material de estudio Tienes ${pendingWords} palabras pendientes`,
         icon: '/icons/icon-192x192.png',
         tag: 'daily-reminder'
       });
@@ -416,7 +416,7 @@ class InstallManager {
 ### HTML del botón de instalación
 ```html
 <button id="install-btn" class="install-button" style="display: none;">
-  <span class="install-icon">📱</span>
+  <span class="install-icon">Aplicación</span>
   Instalar app
 </button>
 ```
@@ -478,13 +478,13 @@ class PermissionManager {
     modal.className = 'permission-modal';
     modal.innerHTML = `
       <div class="permission-content">
-        <div class="permission-icon">🔔</div>
+        <div class="permission-icon">Notificaciones</div>
         <h2>¿Quieres recordatorios?</h2>
         <p>Te enviaremos un recordatorio diario para que no pierdas tu racha de aprendizaje.</p>
         <div class="permission-benefits">
-          <div class="benefit">📚 Recordatorio de práctica diaria</div>
-          <div class="benefit">🔥 Alerta si tu racha está en peligro</div>
-          <div class="benefit">🏆 Notificación de logros alcanzados</div>
+          <div class="benefit">Material de estudio: Recordatorio de práctica diaria</div>
+          <div class="benefit">Racha: Alerta si tu racha está en peligro</div>
+          <div class="benefit">Logro: Notificación de logros alcanzados</div>
         </div>
         <div class="permission-actions">
           <button class="btn-accept" onclick="permissionManager.acceptPermission()">

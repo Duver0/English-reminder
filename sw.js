@@ -13,8 +13,7 @@ const STATIC_ASSETS = [
   './js/components/selector.js',
   './js/components/practice.js',
   './js/components/summary.js',
-  './icons/icon-192x192.png',
-  './icons/icon-512x512.png',
+  './icons/icon.svg',
   './manifest.json'
 ];
 

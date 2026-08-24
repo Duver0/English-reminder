@@ -112,7 +112,7 @@ const SettingsComponent = {
 
     document.getElementById('reminder-name').value = reminder ? reminder.name : '';
     document.getElementById('reminder-time').value = reminder ? reminder.time : '09:00';
-    document.getElementById('reminder-message').value = reminder ? reminder.message : '¡Hora de practicar! 📚';
+    document.getElementById('reminder-message').value = reminder ? reminder.message : '¡Hora de practicar! Material de estudio';
 
     // Reset days
     document.querySelectorAll('.day-btn').forEach(btn => {

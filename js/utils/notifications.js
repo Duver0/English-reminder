@@ -1,8 +1,12 @@
 const NotificationManager = {
   scheduledReminders: new Map(), // Track scheduled timeouts
+  hasUserInteracted: false, // Track if user has interacted with permission prompt
 
   init() {
     this.permission = 'Notification' in window ? Notification.permission : 'denied';
+    // Check if user has previously interacted with the permission prompt
+    // 'default' means never asked yet, 'denied' means user explicitly denied
+    this.hasUserInteracted = this.permission !== 'default';
     // Migrar datos antiguos si existen
     StorageManager.migrateData();
   },
@@ -14,20 +18,37 @@ const NotificationManager = {
     }
     
     if (this.permission === 'granted') return true;
-    if (this.permission === 'denied') return false;
     
+    // Mark that user has interacted with the permission prompt
+    this.hasUserInteracted = true;
+    
+    if (this.permission === 'denied') {
+      // User previously denied - show message and return false
+      console.log('Notification permission previously denied');
+      return false;
+    }
+    
+    // Permission is 'default' (never asked yet) - request it
     try {
       const result = await Notification.requestPermission();
       this.permission = result;
+      this.hasUserInteracted = true;
       return result === 'granted';
     } catch (err) {
       console.error('Notification permission error:', err);
+      this.permission = 'denied';
+      this.hasUserInteracted = true;
       return false;
     }
   },
 
   isEnabled() {
     return 'Notification' in window && Notification.permission === 'granted';
+  },
+
+  // Check if user has previously been shown the permission prompt
+  hasPreviouslyDenied() {
+    return this.hasUserInteracted && this.permission === 'denied';
   },
 
   show(title, options = {}) {
@@ -128,7 +149,7 @@ const NotificationManager = {
     this.scheduleReminder({
       id: 'default-daily',
       time: `${String(hour).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`,
-      message: '¡Hora de practicar! 📚',
+      message: '¡Hora de practicar! Material de estudio',
       enabled: true,
       days: [0, 1, 2, 3, 4, 5, 6]
     });
@@ -136,7 +157,7 @@ const NotificationManager = {
 
   // Show achievement notification
   showAchievement(message) {
-    this.show('¡Logro desbloqueado! 🎉', {
+    this.show('¡Logro desbloqueado! ¡Éxito!', {
       body: message,
       tag: 'achievement'
     });
@@ -145,7 +166,7 @@ const NotificationManager = {
   // Show streak warning
   showStreakWarning(streak) {
     this.show('English Reminder', {
-      body: `¡No pierdas tu racha de ${streak} días! 💪 Practica ahora`,
+      body: `¡No pierdas tu racha de ${streak} días! Progreso Practica ahora`,
       tag: 'streak-warning'
     });
   }

@@ -2,7 +2,7 @@
 
 Progressive Web App para aprender vocabulario en inglés mediante práctica diaria con repetición espaciada.
 
-## ✨ Características
+## Características
 
 - **300 palabras predefinidas** en 15 categorías
 - **Sesiones flexibles**: 10, 20 o 30 palabras por día
@@ -13,7 +13,7 @@ Progressive Web App para aprender vocabulario en inglés mediante práctica diar
 - **Progreso guardado**: todo en localStorage (sin servidor)
 - **Instalable**: se puede instalar como app en el celular
 
-## 🚀 Cómo ejecutar
+## Cómo ejecutar
 
 ```bash
 cd src
@@ -22,7 +22,7 @@ python3 -m http.server 8000
 
 Luego abre [http://localhost:8000](http://localhost:8000)
 
-## 📁 Estructura del proyecto
+## Estructura del proyecto
 
 ```
 ├── src/
@@ -57,7 +57,7 @@ Luego abre [http://localhost:8000](http://localhost:8000)
 └── README.md
 ```
 
-## 🎮 Flujo de usuario
+## Flujo de usuario
 
 1. **Bienvenida**: ingresas tu nombre (primera vez)
 2. **Selección**: eliges cuántas palabras (10/20/30)
@@ -78,7 +78,7 @@ Luego abre [http://localhost:8000](http://localhost:8000)
 - Máximo 5 deudas acumuladas
 - Puedes pagar múltiples sesiones en un solo día
 
-## 🏗️ Agentes del proyecto
+## Agentes del proyecto
 
 Este proyecto usa un sistema de agentes para su desarrollo:
 
@@ -91,7 +91,7 @@ Este proyecto usa un sistema de agentes para su desarrollo:
 | **Data Architect** | Estructura JSON y validaciones |
 | **PWA Developer** | Service Worker y notificaciones |
 
-## 🛠️ Tecnologías
+## Tecnologías
 
 - **HTML5** semántico
 - **CSS3** (Flexbox, Grid, variables CSS)
@@ -100,13 +100,13 @@ Este proyecto usa un sistema de agentes para su desarrollo:
 - **Service Worker** para offline
 - **Web Notifications API** para notificaciones
 
-## 📱 Compatibilidad
+## Compatibilidad
 
 - Chrome 60+
 - Firefox 60+
 - Safari 12+
 - Edge 79+
 
-## 📄 Licencia
+## Licencia
 
 MIT

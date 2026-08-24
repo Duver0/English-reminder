@@ -6,10 +6,13 @@ const SummaryComponent = {
   
   show(summaryData) {
     // Update stats
-    document.getElementById('summary-words').textContent = summaryData.wordsStudied;
-    document.getElementById('summary-time').textContent = `${summaryData.duration} min`;
+    // document.getElementById('summary-total-words').textContent = summaryData.wordsStudied;  // ELIMINAR ESTA LÍNEA
     
     const data = StorageManager.getData();
+    const totalWords = data?.stats?.totalWordsLearned || data?.words.length || 0;
+    document.getElementById('summary-total-words').textContent = totalWords;
+    
+    document.getElementById('summary-time').textContent = `${summaryData.duration} min`;
     document.getElementById('summary-streak').textContent = `${data.stats.currentStreak} días`;
     
     // Difficulty breakdown

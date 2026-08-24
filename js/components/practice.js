@@ -196,7 +196,7 @@ const PracticeComponent = {
     
     // Save session
     const sessionData = {
-      wordsStudied: this.results.map(r => r.wordId),
+      wordsStudied: this.results.length,
       duration: duration,
       completed: true,
       difficultyCounts: counts

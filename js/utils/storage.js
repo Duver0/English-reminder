@@ -185,6 +185,7 @@ const StorageManager = {
 
     data.sessions.push(session);
     data.stats.totalSessions++;
+     data.stats.totalWordsLearned += sessionData.wordsStudied || 0;
     data.user.lastActivity = new Date().toISOString();
 
     return this.saveData(data);
@@ -453,6 +454,13 @@ const StorageManager = {
     }
     if (!data.settings.reminders) {
       data.settings.reminders = [];
+    }
+
+    // Migrar totalWordsLearned desde data.words si está en 0 o no existe
+    // (para usuarios que actualizan desde versiones antiguas donde el contador nunca se incrementó)
+    if (data.stats.totalWordsLearned === 0 && data.words) {
+      data.stats.totalWordsLearned = data.words.length;
+      console.log('Datos migrados: totalWordsLearned establecido en', data.words.length);
     }
 
     this.saveData(data);
