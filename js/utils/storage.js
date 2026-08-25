@@ -97,52 +97,37 @@ const StorageManager = {
 
   /**
    * Registrar una palabra estudiada
-   * @param {string} wordId
-   * @param {string} difficulty - 'facil', 'intermedia', 'dificil'
-   * @param {string} example
-   * @returns {boolean}
+   * Guarda solo el identificador, inglés y español de la palabra
+   * Si la palabra ya existe, no la vuelve a guardar
+   * @param {string} wordId - Identificador de la palabra
+   * @returns {boolean} true si se guardó o ya existía, false en error
    */
-  saveWordProgress(wordId, difficulty, example) {
+  saveWordProgress(wordId) {
     const data = this.getData();
     if (!data) return false;
 
-    const now = new Date();
-    let nextReview;
-
-    switch (difficulty) {
-      case 'facil':
-        nextReview = new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000).toISOString();
-        break;
-      case 'intermedia':
-        // 2 sesiones = aproximadamente 2 días
-        nextReview = new Date(now.getTime() + 2 * 24 * 60 * 60 * 1000).toISOString();
-        break;
-      case 'dificil':
-        // siguiente sesión = mañana
-        nextReview = new Date(now.getTime() + 1 * 24 * 60 * 60 * 1000).toISOString();
-        break;
-      default:
-        nextReview = new Date(now.getTime() + 2 * 24 * 60 * 60 * 1000).toISOString();
+    // Verificar si la palabra ya existe en data.words por ID
+    const wordIndex = data.words.findIndex(w => w.id === wordId);
+    if (wordIndex >= 0) {
+      // La palabra ya existe, no guardar nuevamente
+      return true;
     }
 
-    const wordIndex = data.words.findIndex(w => w.id === wordId);
+    // Obtener inglés y español de PREDEFINED_WORDS por ID
+    const predefinedWord = PREDEFINED_WORDS.find(w => w.id === wordId);
+    if (!predefinedWord) {
+      console.error(`Palabra con id ${wordId} no encontrada en PREDEFINED_WORDS`);
+      return false;
+    }
 
+    // Guardar solo datos mínimos: { id, english, spanish }
     const wordData = {
       id: wordId,
-      difficulty: difficulty,
-      example: example,
-      nextReview: nextReview,
-      studiedAt: now.toISOString(),
-      reviewCount: 0
+      english: predefinedWord.english,
+      spanish: predefinedWord.spanish
     };
 
-    if (wordIndex >= 0) {
-      wordData.reviewCount = (data.words[wordIndex].reviewCount || 0) + 1;
-      data.words[wordIndex] = wordData;
-    } else {
-      data.words.push(wordData);
-    }
-
+    data.words.push(wordData);
     return this.saveData(data);
   },
 
