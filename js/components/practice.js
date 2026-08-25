@@ -31,7 +31,9 @@ const PracticeComponent = {
     this.startTime = Date.now();
     
     // Select words for this session with mix
-    this.wordsForSession = this.selectWords(totalWords, newWordsCount, reviewWordsCount);
+    const selectResult = this.selectWords(totalWords, newWordsCount, reviewWordsCount);
+    this.wordsForSession = selectResult.words;
+    this.newWordsCount = selectResult.newWordsCount;
     
     // Adjust totalWords to the actual number of words selected
     // (in case fewer words were available than requested)
@@ -46,6 +48,10 @@ const PracticeComponent = {
     const selectedIds = new Set();
     const result = [];
     
+    // Track new words: only words from availableNew (PREDEFINED_WORDS not previously studied)
+    // that are added in Step 1 and Step 4 count as "new". Steps 2-5 add existing words/repetitions.
+    let newWordsCount = 0;
+    
     // Helper to add words to result without duplicates
     const addWords = (words, count) => {
       for (const w of words) {
@@ -57,15 +63,20 @@ const PracticeComponent = {
       }
     };
     
-    // 1. New words (never studied)
+    // 1. New words (never studied) — from availableNew (PREDEFINED_WORDS not in data.words)
     const studiedIds = data && data.words ? data.words.map(w => w.wordId) : [];
     const availableNew = PREDEFINED_WORDS
       .filter(w => !studiedIds.includes(w.id))
       .sort(() => Math.random() - 0.5);
     
+    // Step 1: Add new words from availableNew
+    const beforeStep1 = result.length;
     addWords(availableNew, newCount);
+    const step1NewWords = result.length - beforeStep1; // how many from availableNew were added
+    newWordsCount += step1NewWords;
     
     // 2. Words pending review (overdue) — must exist in PREDEFINED_WORDS
+    //     These are from data.words existing records, NOT new
     const pendingReview = [];
     if (data && data.words) {
       data.words
@@ -81,6 +92,7 @@ const PracticeComponent = {
     addWords(pendingReview, newCount + reviewCount);
     
     // 3. Fill remaining review slots with studied words not yet overdue
+    //     These are from data.words existing records, NOT new
     if (data && data.words) {
       const studiedNotOverdue = data.words
         .filter(w => new Date(w.nextReview) > now)
@@ -94,13 +106,47 @@ const PracticeComponent = {
       addWords(studiedNotOverdue, newCount + reviewCount);
     }
     
-    // 4. If still not enough words, fill with any remaining new/available words
+    // Step 4: If still not enough words, fill with remaining words
+    //     When newCount > 0: add from availableNew (only words not added in Step 1 count as new)
+    //     When newCount = 0: fill with studied words from data.words not yet selected (NOT new)
     if (result.length < totalCount) {
-      addWords(availableNew, totalCount);
+      if (newCount > 0) {
+        // Add from availableNew - only words not added in Step 1 count as new
+        const beforeStep4 = result.length;
+        addWords(availableNew, totalCount);
+        const step4NewWords = result.length - beforeStep4;
+        newWordsCount += step4NewWords;
+      } else {
+        // When newCount = 0, fill with studied words from data.words that haven't been selected
+        // These are repetitions/existing, NOT new words
+        if (data && data.words) {
+          const studiedNotSelected = data.words
+            .filter(w => !selectedIds.has(w.wordId))
+            .sort(() => Math.random() - 0.5)
+            .map(w => {
+              const predefined = PREDEFINED_WORDS.find(p => p.id === w.wordId);
+              return predefined ? { ...predefined, progress: w } : null;
+            })
+            .filter(Boolean);
+
+          const beforeStep4 = result.length;
+          addWords(studiedNotSelected, totalCount);
+          // These are studied words, not new, so don't increment newWordsCount
+        } else {
+          // Fall back to Step 5 approach: any PREDEFINED_WORDS not yet selected
+          const remaining = PREDEFINED_WORDS
+            .filter(w => !selectedIds.has(w.id))
+            .sort(() => Math.random() - 0.5);
+
+          const beforeStep4 = result.length;
+          addWords(remaining, totalCount);
+          // These are existing words, not new, so don't increment newWordsCount
+        }
+      }
     }
     
-    // 5. Last resort: fill with any PREDEFINED_WORDS not yet selected
-    if (result.length < totalCount) {
+    // Step 5: Last resort - only when allowing new words
+    if (result.length < totalCount && newCount > 0) {
       const remaining = PREDEFINED_WORDS
         .filter(w => !selectedIds.has(w.id))
         .sort(() => Math.random() - 0.5);
@@ -108,7 +154,16 @@ const PracticeComponent = {
     }
     
     // Shuffle and return up to totalCount
-    return result.sort(() => Math.random() - 0.5).slice(0, totalCount);
+    const shuffled = result.sort(() => Math.random() - 0.5).slice(0, totalCount);
+
+    // Count actual new words: words from PREDEFINED_WORDS not previously stored in localStorage
+    // This ensures newWordsCount accurately reflects truly new words, regardless of
+    // how the selection algorithm distributed them across Steps 1-5
+    const studiedIds = data && data.words ? data.words.map(w => w.wordId) : [];
+    const actualNewWords = result.filter(w => !studiedIds.includes(w.id)).length;
+    newWordsCount = actualNewWords;
+
+    return { words: shuffled, newWordsCount };
   },
   
   showCurrentWord() {
@@ -166,8 +221,8 @@ const PracticeComponent = {
   markDifficulty(difficulty) {
     const word = this.wordsForSession[this.currentIndex];
     
-    // Save progress
-    StorageManager.saveWordProgress(word.id, difficulty, word.example);
+    // Save progress (only word id, english/spanish looked up from PREDEFINED_WORDS)
+    StorageManager.saveWordProgress(word.id);
     
     // Track result
     this.results.push({
@@ -199,21 +254,21 @@ const PracticeComponent = {
       wordsStudied: this.results.length,
       duration: duration,
       completed: true,
-      difficultyCounts: counts
+      difficultyCounts: counts,
+      newWordsCount: this.newWordsCount
     };
     
-    StorageManager.saveSession(sessionData);
+    StorageManager.saveSession(sessionData, this.newWordsCount);
     StorageManager.updateStreak();
     
     // Complete
     if (this.onComplete) {
       this.onComplete({
-        wordsStudied: this.results.length,
+        wordsStudied: this.newWordsCount,
+        totalWords: this.totalWords,
         duration: duration,
         difficultyCounts: counts
       });
     }
   }
 };
-
-window.PracticeComponent = PracticeComponent;
