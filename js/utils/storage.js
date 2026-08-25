@@ -460,6 +460,87 @@ const StorageManager = {
       console.error('Error al limpiar datos:', e);
       return false;
     }
+  },
+  /**
+   * Obtener IDs de todas las palabras estudiadas en localStorage
+   * @returns {Array<string>}
+   */
+  getStudiedWordIds() {
+    const data = this.getData();
+    if (!data || !data.words) return [];
+    return data.words.map(word => word.id);
+  },
+
+  /**
+   * Contar palabras nuevas disponibles de words.js que no han sido estudiadas
+   * @returns {number}
+   */
+  getAvailableNewWordsCount() {
+    const studiedIds = this.getStudiedWordIds();
+    const totalWords = window.PREDEFINED_WORDS ? window.PREDEFINED_WORDS.length : 0;
+    return totalWords - studiedIds.length;
+  },
+
+  /**
+   * Generar array de palabras para una sesión dado selectedCount y newWordsCount
+   * @param {number} selectedCount - Número total de palabras para la sesión
+   * @param {number} newWordsCount - Número de palabras nuevas deseadas
+   * @returns {Array}
+   */
+  selectWordsForSession(selectedCount, newWordsCount) {
+    const studiedIds = this.getStudiedWordIds();
+    const data = this.getData();
+    
+    // a. Obtener studiedIds de localStorage (ya hecho)
+    // b. Filtrar words.js para obtener candidates = palabras no estudiadas
+    const allWords = window.PREDEFINED_WORDS || [];
+    const candidates = allWords.filter(word => !studiedIds.includes(word.id));
+    
+    // c. Tomar reviewWords = primeros (selectedCount - newWordsCount) words de localStorage.words
+    const reviewCount = selectedCount - newWordsCount;
+    const reviewWords = (data && data.words)
+      ? data.words.slice(0, reviewCount)
+      : [];
+    
+    // d. Tomar newWords = primeros newWordsCount candidates filtrados (que no estén en studiedIds)
+    const newWords = candidates.slice(0, newWordsCount);
+    
+    // e. Combinar [...reviewWords, ...newWords]
+    // f. Retornar el array combinado
+    return [...reviewWords, ...newWords];
+  },
+
+  /**
+   * Validar si se puede iniciar una sesión con los parámetros dados
+   * @param {number} selectedCount - Número total de palabras esperadas
+   * @param {number} newWordsCount - Número de palabras nuevas esperadas
+   * @returns {boolean}
+   */
+  canStartSession(selectedCount, newWordsCount) {
+    // Ajustar newWordsCount si es mayor que selectedCount
+    const effectiveNewWordsCount = Math.min(newWordsCount, selectedCount);
+    const effectiveReviewCount = selectedCount - effectiveNewWordsCount;
+    
+    const studiedIds = this.getStudiedWordIds();
+    const data = this.getData();
+    const availableNewWords = this.getAvailableNewWordsCount();
+    
+    // Revisar palabras de repaso disponibles en localStorage
+    const reviewWordsAvailable = data && data.words ? data.words.length : 0;
+    
+    // Debemos tener suficientes palabras nuevas disponibles
+    if (availableNewWords < effectiveNewWordsCount) {
+      return false;
+    }
+    
+    // Debemos tener suficientes palabras de repaso disponibles
+    if (reviewWordsAvailable < effectiveReviewCount) {
+      return false;
+    }
+    
+    // Al menos selectedCount palabras en total
+    const totalAvailable = reviewWordsAvailable + availableNewWords;
+    return totalAvailable >= selectedCount;
   }
 };
 
