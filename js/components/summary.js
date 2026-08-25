@@ -5,20 +5,24 @@ const SummaryComponent = {
   },
   
   show(summaryData) {
-    // Update stats
-    // document.getElementById('summary-total-words').textContent = summaryData.wordsStudied;  // ELIMINAR ESTA LÍNEA
+    // Show "Sesión Completada!" header
+    const summaryHeader = document.getElementById('summary-header');
+    if (summaryHeader) {
+      summaryHeader.textContent = '¡Sesión Completada!';
+      summaryHeader.className = 'summary-header-completed';
+    }
     
-    const data = StorageManager.getData();
-    const totalWords = data?.stats?.totalWordsLearned || data?.words.length || 0;
-    document.getElementById('summary-total-words').textContent = totalWords;
+    // Show words practiced
+    document.getElementById('summary-words-practiced').textContent = `${summaryData.wordsStudied} palabras practicadas`;
     
+    // Show duration
     document.getElementById('summary-time').textContent = `${summaryData.duration} min`;
+    
+    // Show streak from StorageManager
+    const data = StorageManager.getData();
     document.getElementById('summary-streak').textContent = `${data.stats.currentStreak} días`;
     
-    // Difficulty breakdown
-    document.getElementById('summary-easy').textContent = summaryData.difficultyCounts.easy;
-    document.getElementById('summary-medium').textContent = summaryData.difficultyCounts.intermediate;
-    document.getElementById('summary-hard').textContent = summaryData.difficultyCounts.difficult;
+    // Difficulty breakdown removed (no correct/incorrect answers)
     
     // Trigger confetti
     this.showConfetti();

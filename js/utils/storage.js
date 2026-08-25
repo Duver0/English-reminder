@@ -97,7 +97,7 @@ const StorageManager = {
 
   /**
    * Registrar una palabra estudiada
-   * Guarda solo el identificador, inglés y español de la palabra
+   * Guarda el progreso con seguimiento estilo Anki
    * Si la palabra ya existe, no la vuelve a guardar
    * @param {string} wordId - Identificador de la palabra
    * @returns {boolean} true si se guardó o ya existía, false en error
@@ -120,11 +120,17 @@ const StorageManager = {
       return false;
     }
 
-    // Guardar solo datos mínimos: { id, english, spanish }
+    // Guardar con seguimiento de progreso Anki-style
+    // timesSeen empieza en 1 (primera vez que se ve),
+    // lastSeenSession es la fecha actual,
+    // status es "new"
     const wordData = {
       id: wordId,
       english: predefinedWord.english,
-      spanish: predefinedWord.spanish
+      spanish: predefinedWord.spanish,
+      timesSeen: 1,
+      lastSeenSession: new Date().toISOString(),
+      status: "new"
     };
 
     data.words.push(wordData);
@@ -133,20 +139,118 @@ const StorageManager = {
 
   /**
    * Obtener palabras pendientes de revisión
+   * Desde que no usamos nextReview/difficulty levels,
+   * retornamos palabras que necesitan más exposición
+   * (status "review" o timesSeen < 3)
    * @returns {Array}
    */
   getPendingWords() {
     const data = this.getData();
     if (!data) return [];
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
+    // Retornar palabras que tienen status "review" o tienen timesSeen < 3
+    // (necesitan más exposición para ser dominadas)
     return data.words.filter(word => {
-      const nextReview = new Date(word.nextReview);
-      nextReview.setHours(0, 0, 0, 0);
-      return nextReview <= today;
+      return word.status === "review" || word.timesSeen < 3;
     });
+  },
+
+  /**
+   * Algoritmo para seleccionar palabras para una sesión
+   * Mezcla palabras nuevas y de repaso según la configuración
+   * (Estilo Anki/mixer de palabras)
+   * @param {number} selectedCount - Total de palabras por sesión
+   * @param {number} newWordsCount - Límite de palabras nuevas permitido
+   * @param {Array} localStorageWords - Palabras actualmente en localStorage
+   * @param {Array} predefinedWords - Palabras predefinidas disponibles
+   * @returns {Array} - Arreglo de selectedCount palabras únicas
+   */
+  selectWordsForSession(selectedCount, newWordsCount, localStorageWords, predefinedWords) {
+    // a. storedIds = new Set(localStorageWords.map(w => w.id))
+    const storedIds = new Set(localStorageWords.map(w => w.id));
+
+    // b. availableNewWords = predefinedWords.filter(w => !storedIds.has(w.id))
+    const availableNewWords = predefinedWords.filter(w => !storedIds.has(w.id));
+
+    // c. isLocalStorageEmpty = localStorageWords.length === 0
+    const isLocalStorageEmpty = localStorageWords.length === 0;
+
+    // d. maxNewWords = isLocalStorageEmpty ? selectedCount : Math.min(newWordsCount, availableNewWords.length, selectedCount)
+    const maxNewWords = isLocalStorageEmpty
+      ? selectedCount
+      : Math.min(newWordsCount, availableNewWords.length, selectedCount);
+
+    // e. reviewWordsCount = selectedCount - maxNewWords
+    const reviewWordsCount = selectedCount - maxNewWords;
+
+    // Helper: Shuffle array usando Fisher-Yates
+    const shuffle = (arr) => {
+      const result = [...arr];
+      for (let i = result.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [result[i], result[j]] = [result[j], result[i]];
+      }
+      return result;
+    };
+
+    // f. newWords = shuffle(availableNewWords).slice(0, maxNewWords).map(w => ({id: w.id, english: w.english, spanish: w.spanish, status: "new"}))
+    const newWords = shuffle(availableNewWords)
+      .slice(0, maxNewWords)
+      .map(w => ({
+        id: w.id,
+        english: w.english,
+        spanish: w.spanish,
+        status: "new"
+      }));
+
+    // g. reviewWords = shuffle(localStorageWords).slice(0, reviewWordsCount).map(w => ({...w, status: "review"}))
+    // localStorageWords solo tienen {id, english, spanish}, así que agregamos status
+    const reviewWords = shuffle(localStorageWords)
+      .slice(0, reviewWordsCount)
+      .map(w => ({
+        ...w,
+        status: "review"
+      }));
+
+    // h. Return [...newWords, ...reviewWords] - total should be selectedCount unique words
+    return [...newWords, ...reviewWords];
+  },
+
+  /**
+   * Actualizar el estado de una palabra después de practicar
+   * Sistema de repetición espaciada estilo Anki
+   * @param {string} wordId - ID de la palabra a actualizar
+   * @param {Object} localStorageData - Datos completos del localStorage
+   * @returns {boolean} true si se actualizó correctamente
+   */
+  updateWordStatus(wordId, localStorageData) {
+    const data = this.getData();
+    if (!data) return false;
+
+    // Find word in data.words by id
+    const wordIndex = data.words.findIndex(w => w.id === wordId);
+    if (wordIndex === -1) {
+      console.error(`Palabra con id ${wordId} no encontrada en data.words`);
+      return false;
+    }
+
+    // Incrementar timesSeen++
+    data.words[wordIndex].timesSeen++;
+
+    // Actualizar lastSeenSession = new Date().toISOString()
+    data.words[wordIndex].lastSeenSession = new Date().toISOString();
+
+    // Si timesSeen >= 3, set status = "known"
+    // Si timesSeen < 3 y status no es "known", set status = "review"
+    // (mantener estado anterior si ya es "known")
+    if (data.words[wordIndex].timesSeen >= 3) {
+      data.words[wordIndex].status = "known";
+    } else if (data.words[wordIndex].status !== "known") {
+      data.words[wordIndex].status = "review";
+    }
+
+    // Guardar datos
+    return this.saveData(data);
   },
 
   /**
@@ -162,7 +266,8 @@ const StorageManager = {
       id: 'session_' + Date.now(),
       date: new Date().toISOString(),
       wordsStudied: sessionData.wordsStudied || 0,
-      correctAnswers: sessionData.correctAnswers || 0,
+      // correctAnswers tracking removido - se establece en 0
+      correctAnswers: 0,
       totalQuestions: sessionData.totalQuestions || 0,
       duration: sessionData.duration || 0,
       ...sessionData
@@ -170,8 +275,12 @@ const StorageManager = {
 
     data.sessions.push(session);
     data.stats.totalSessions++;
-     const wordsToAdd = newWordsCount !== undefined ? newWordsCount : sessionData.newWordsCount || sessionData.wordsStudied || 0;
-    data.stats.totalWordsLearned += wordsToAdd;
+
+    // Calcular nuevas palabras agregadas usando newWordsCount parámetro
+    // Ahora totalWordsLearned se deriva de data.words.length
+    // Para consistencia, establecemos el valor basado en la longitud actual
+    data.stats.totalWordsLearned = data.words.length;
+
     data.user.lastActivity = new Date().toISOString();
 
     return this.saveData(data);
@@ -276,11 +385,25 @@ const StorageManager = {
     const data = this.getData();
     if (!data) return null;
 
+    // Contar palabras por estado para exposureStats
+    const statusCounts = {
+      new: 0,
+      review: 0,
+      known: 0
+    };
+
+    data.words.forEach(word => {
+      if (statusCounts[word.status] !== undefined) {
+        statusCounts[word.status]++;
+      }
+    });
+
     return {
       ...data.stats,
       totalWordsInBank: data.words.length,
       pendingReviews: this.getPendingWords().length,
-      currentDebts: data.debts.count
+      currentDebts: data.debts.count,
+      exposureStats: statusCounts
     };
   },
 
@@ -460,87 +583,6 @@ const StorageManager = {
       console.error('Error al limpiar datos:', e);
       return false;
     }
-  },
-  /**
-   * Obtener IDs de todas las palabras estudiadas en localStorage
-   * @returns {Array<string>}
-   */
-  getStudiedWordIds() {
-    const data = this.getData();
-    if (!data || !data.words) return [];
-    return data.words.map(word => word.id);
-  },
-
-  /**
-   * Contar palabras nuevas disponibles de words.js que no han sido estudiadas
-   * @returns {number}
-   */
-  getAvailableNewWordsCount() {
-    const studiedIds = this.getStudiedWordIds();
-    const totalWords = window.PREDEFINED_WORDS ? window.PREDEFINED_WORDS.length : 0;
-    return totalWords - studiedIds.length;
-  },
-
-  /**
-   * Generar array de palabras para una sesión dado selectedCount y newWordsCount
-   * @param {number} selectedCount - Número total de palabras para la sesión
-   * @param {number} newWordsCount - Número de palabras nuevas deseadas
-   * @returns {Array}
-   */
-  selectWordsForSession(selectedCount, newWordsCount) {
-    const studiedIds = this.getStudiedWordIds();
-    const data = this.getData();
-    
-    // a. Obtener studiedIds de localStorage (ya hecho)
-    // b. Filtrar words.js para obtener candidates = palabras no estudiadas
-    const allWords = window.PREDEFINED_WORDS || [];
-    const candidates = allWords.filter(word => !studiedIds.includes(word.id));
-    
-    // c. Tomar reviewWords = primeros (selectedCount - newWordsCount) words de localStorage.words
-    const reviewCount = selectedCount - newWordsCount;
-    const reviewWords = (data && data.words)
-      ? data.words.slice(0, reviewCount)
-      : [];
-    
-    // d. Tomar newWords = primeros newWordsCount candidates filtrados (que no estén en studiedIds)
-    const newWords = candidates.slice(0, newWordsCount);
-    
-    // e. Combinar [...reviewWords, ...newWords]
-    // f. Retornar el array combinado
-    return [...reviewWords, ...newWords];
-  },
-
-  /**
-   * Validar si se puede iniciar una sesión con los parámetros dados
-   * @param {number} selectedCount - Número total de palabras esperadas
-   * @param {number} newWordsCount - Número de palabras nuevas esperadas
-   * @returns {boolean}
-   */
-  canStartSession(selectedCount, newWordsCount) {
-    // Ajustar newWordsCount si es mayor que selectedCount
-    const effectiveNewWordsCount = Math.min(newWordsCount, selectedCount);
-    const effectiveReviewCount = selectedCount - effectiveNewWordsCount;
-    
-    const studiedIds = this.getStudiedWordIds();
-    const data = this.getData();
-    const availableNewWords = this.getAvailableNewWordsCount();
-    
-    // Revisar palabras de repaso disponibles en localStorage
-    const reviewWordsAvailable = data && data.words ? data.words.length : 0;
-    
-    // Debemos tener suficientes palabras nuevas disponibles
-    if (availableNewWords < effectiveNewWordsCount) {
-      return false;
-    }
-    
-    // Debemos tener suficientes palabras de repaso disponibles
-    if (reviewWordsAvailable < effectiveReviewCount) {
-      return false;
-    }
-    
-    // Al menos selectedCount palabras en total
-    const totalAvailable = reviewWordsAvailable + availableNewWords;
-    return totalAvailable >= selectedCount;
   }
 };
 

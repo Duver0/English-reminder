@@ -174,7 +174,7 @@ const STATIC_ASSETS = [
 ```javascript
 {
   title: 'English Reminder',
-  body: '¡Hora de practicar! Material de estudio Tienes 12 palabras pendientes',
+  body: '¡Hora de practicar! Material de estudio',
   icon: '/icons/icon-192x192.png',
   badge: '/icons/badge-72x72.png',
   tag: 'daily-reminder',
@@ -205,7 +205,7 @@ const STATIC_ASSETS = [
 ```javascript
 {
   title: '¡Logro desbloqueado! ¡Éxito!',
-  body: '¡Has aprendido 50 palabras! Sigue así',
+  body: '¡Has practicado 50 palabras! Sigue así',
   icon: '/icons/icon-192x192.png',
   badge: '/icons/badge-72x72.png',
   tag: 'achievement',
@@ -254,7 +254,7 @@ class NotificationManager {
     const pendingWords = this.getPendingWordsCount();
     if (pendingWords > 0) {
       new Notification('English Reminder', {
-        body: `¡Hora de practicar! Material de estudio Tienes ${pendingWords} palabras pendientes`,
+        body: `¡Hora de practicar! Material de estudio`,
         icon: '/icons/icon-192x192.png',
         tag: 'daily-reminder'
       });

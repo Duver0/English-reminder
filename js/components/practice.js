@@ -25,15 +25,26 @@ const PracticeComponent = {
     });
   },
   
-  start(totalWords, newWordsCount, reviewWordsCount) {
+  start(totalWords, newWordsCount, reviewWordsCount, preSelectedWords) {
     this.currentIndex = 0;
     this.results = [];
     this.startTime = Date.now();
     
-    // Select words for this session with mix
-    const selectResult = this.selectWords(totalWords, newWordsCount, reviewWordsCount);
-    this.wordsForSession = selectResult.words;
-    this.newWordsCount = selectResult.newWordsCount;
+    // Use pre-selected words if provided (from selector's Anki-style selection)
+    if (preSelectedWords && preSelectedWords.length > 0) {
+      this.wordsForSession = preSelectedWords;
+      this.totalWords = this.wordsForSession.length;
+      
+      // Count actual new words: words from PREDEFINED_WORDS not previously stored in localStorage
+      const data = StorageManager.getData();
+      const studiedIds = data && data.words ? data.words.map(w => w.wordId) : [];
+      this.newWordsCount = this.wordsForSession.filter(w => !studiedIds.includes(w.id)).length;
+    } else {
+      // Select words for this session with mix (original logic)
+      const selectResult = this.selectWords(totalWords, newWordsCount, reviewWordsCount);
+      this.wordsForSession = selectResult.words;
+      this.newWordsCount = selectResult.newWordsCount;
+    }
     
     // Adjust totalWords to the actual number of words selected
     // (in case fewer words were available than requested)

@@ -7,6 +7,7 @@ const SelectorComponent = {
       this.mixDescription = document.getElementById('mix-description');
       this.mixSection = document.getElementById('mix-section');
       this.selectedCount = 10;
+      this.selectedWords = [];
       
       this.sessionBtns.forEach(btn => {
         btn.addEventListener('click', () => {
@@ -27,11 +28,31 @@ const SelectorComponent = {
       this.startBtn = document.getElementById('start-session-btn');
       if (this.startBtn) {
         this.startBtn.addEventListener('click', () => {
-          // Call onSelect - the app.js flow (onSessionSelect) will handle
-          // showing the practice screen and starting PracticeComponent.start()
-          // with the correct mix settings from getMixSettings()
           if (this.onSelect) {
-            this.onSelect(this.selectedCount);
+            const data = StorageManager.getData();
+            const mixSliderValue = this.mixSlider ? parseInt(this.mixSlider.value) : 5;
+            const predefinedWords = window.PREDEFINED_WORDS || [];
+            const localStorageWords = data ? data.words : [];
+            
+            // Call StorageManager.selectWordsForSession when the session starts
+            // This uses the Anki-style selection algorithm to pick words
+            const selectedWords = StorageManager.selectWordsForSession(
+              this.selectedCount,
+              mixSliderValue,
+              localStorageWords,
+              predefinedWords
+            );
+            
+            this.selectedWords = selectedWords;
+            
+            // Get mix settings (which also selects words via the algorithm)
+            const mixSettings = this.getMixSettings();
+            
+            // Pass the selected words and mix settings to the practice component
+            this.onSelect({
+              words: selectedWords,
+              mixSettings: mixSettings
+            });
           }
         });
       }
@@ -50,43 +71,39 @@ const SelectorComponent = {
           }
         });
       }
-   },
-   
-   updateMixSlider(availableNewWords) {
+    },
+    
+    updateMixSlider(availableNewWords) {
       if (!this.mixSlider) return;
-      
-      // If availableNewWords not provided, get it from StorageManager
-      if (availableNewWords === undefined) {
-         availableNewWords = StorageManager.getAvailableNewWordsCount();
-      }
       
       // Max is the minimum of selectedCount and available new words
       this.mixSlider.max = Math.min(this.selectedCount, availableNewWords);
       
       // Preserve the current slider value if it's valid, otherwise set default
-      // Default to Math.min(5, this.mixSlider.max) if slider hasn't been set
+      // Default to 0 new words (all review) if slider hasn't been set, 
+      // or keep current value if user already selected
       const defaultValue = this.mixSlider.value ? parseInt(this.mixSlider.value) : Math.min(5, this.mixSlider.max);
       this.mixSlider.value = defaultValue;
       
       this.updateMixDisplay();
-   },
-   
-   updateMixDisplay() {
+    },
+    
+    updateMixDisplay() {
       const newCount = parseInt(this.mixSlider.value);
       const reviewCount = this.selectedCount - newCount;
       
       this.mixValue.textContent = newCount;
       
       if (newCount === 0) {
-         this.mixDescription.textContent = `${reviewCount} repeticiones`;
+        this.mixDescription.textContent = `${reviewCount} repeticiones`;
       } else if (reviewCount === 0) {
-         this.mixDescription.textContent = `${newCount} palabras nuevas`;
+        this.mixDescription.textContent = `${newCount} palabras nuevas`;
       } else {
-         this.mixDescription.textContent = `${reviewCount} repeticiones + ${newCount} nuevas`;
+        this.mixDescription.textContent = `${reviewCount} repeticiones + ${newCount} nuevas`;
       }
-   },
-   
-   show() {
+    },
+    
+    show() {
       const data = StorageManager.getData();
       if (!data) return;
       
@@ -101,37 +118,51 @@ const SelectorComponent = {
       const debtAlert = document.getElementById('debt-alert');
       
       if (debts > 0) {
-         debtAlert.classList.add('visible');
-         document.getElementById('debt-text').textContent = `Tienes ${debts} sesión(es) pendiente(s)`;
+        debtAlert.classList.add('visible');
+        document.getElementById('debt-text').textContent = `Tienes ${debts} sesión(es) pendiente(s)`;
       } else {
-         debtAlert.classList.remove('visible');
+        debtAlert.classList.remove('visible');
       }
       
-      // Get available new words count using StorageManager
-      const availableNewWords = StorageManager.getAvailableNewWordsCount();
+      // Calculate available new words (words not yet studied)
+      // Total word pool is 300 words. New words = total - studied words.
+      const totalWordPool = 300;
+      const studiedWords = data.words ? data.words.length : 0;
+      const availableNewWords = Math.max(0, totalWordPool - studiedWords);
       
-      // Limit selectedCount to minimum of 10 and available new words
+      // Limit selectedCount to available new words
       this.selectedCount = Math.min(10, availableNewWords);
       this.updateMixSlider(availableNewWords);
-   },
-   
-getMixSettings() {
-      // Get available new words count using StorageManager
-      const availableNewWords = StorageManager.getAvailableNewWordsCount();
+    },
+    
+    getMixSettings() {
+      const data = StorageManager.getData();
+      const totalWordPool = 300;
+      const studiedWords = data ? (data.words ? data.words.length : 0) : 0;
+      const availableNewWords = Math.max(0, totalWordPool - studiedWords);
       
-      // Get validated new words count from slider
       const newWords = parseInt(this.mixSlider ? this.mixSlider.value : 5);
       const validatedNewWords = Math.min(newWords, availableNewWords, this.selectedCount);
       const reviewWords = this.selectedCount - validatedNewWords;
       
-      // Use StorageManager.selectWordsForSession for consistent logic
-      // But getMixSettings returns settings object, not the word list
-      // The selection logic is internally consistent
+      // Call StorageManager.selectWordsForSession to get actual word objects
+      // using the Anki-style selection algorithm
+      const predefinedWords = window.PREDEFINED_WORDS || [];
+      const localStorageWords = data ? data.words : [];
+      const selectedWords = StorageManager.selectWordsForSession(
+        this.selectedCount,
+        validatedNewWords,
+        localStorageWords,
+        predefinedWords
+      );
       
       return {
-         totalWords: this.selectedCount,
-         newWords: validatedNewWords,
-         reviewWords: reviewWords
+        totalWords: this.selectedCount,
+        newWords: validatedNewWords,
+        reviewWords: reviewWords,
+        selectedWords: selectedWords
       };
-   }
-window.SelectorComponent = SelectorComponent;
+    }
+   };
+   
+   window.SelectorComponent = SelectorComponent;

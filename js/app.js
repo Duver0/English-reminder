@@ -81,12 +81,12 @@ const App = {
     }, 1000);
   },
 
-  onSessionSelect(wordCount) {
-    // Get mix settings from selector
-    const mix = SelectorComponent.getMixSettings();
+  onSessionSelect(data) {
+    // data: { words: selectedWords, mixSettings: {totalWords, newWords, reviewWords, selectedWords} }
+    const { words, mixSettings } = data;
     this.sessionStartTime = Date.now();
     this.showScreen('practice');
-    PracticeComponent.start(mix.totalWords, mix.newWords, mix.reviewWords);
+    PracticeComponent.start(mixSettings.totalWords, mixSettings.newWords, mixSettings.reviewWords, words);
   },
 
   onPracticeComplete(summary) {

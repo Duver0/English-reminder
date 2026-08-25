@@ -1,6 +1,6 @@
-# Especificaciones de Estructura de Datos - English Reminder
+# Especificaciones de Arquitectura de Datos - English Reminder
 
-## 1. Schema de localStorage
+## 1. Schema de localStorage (Actualizado)
 
 ### Estructura Principal
 
@@ -16,34 +16,14 @@
       "id": "word_001",
       "english": "hello",
       "spanish": "hola",
-      "category": "greetings",
-      "difficulty": "easy",
-      "repetitionLevel": 1,
-      "nextReview": "2026-09-04T00:00:00.000Z",
-      "timesReviewed": 0,
-      "correctAnswers": 0,
-      "createdAt": "2026-08-21T10:00:00.000Z"
-    }
-  ],
-  "sessions": [
-    {
-      "id": "session_001",
-      "date": "2026-08-21",
-      "wordsStudied": ["word_001", "word_002", "word_003"],
-      "completed": true,
-      "wordsWithDifficulty": ["word_003"],
-      "duration": 15,
-      "score": 85
+      "timesSeen": 5,
+      "lastSeenSession": "2026-08-21T18:30:00.000Z",
+      "status": "known"
     }
   ],
   "stats": {
     "totalWordsLearned": 0,
     "totalSessions": 0,
-    "totalDaysActive": 0,
-    "currentStreak": 0,
-    "longestStreak": 0,
-    "averageScore": 0,
-    "wordsMastered": 0,
     "lastSessionDate": null
   },
   "settings": {
@@ -51,18 +31,28 @@
     "notificationsEnabled": true,
     "notificationTime": "09:00",
     "language": "es"
-  },
-  "debts": {
-    "count": 0,
-    "maxDebts": 5,
-    "history": []
   }
 }
 ```
 
-## 2. Funciones de Utilidad
+### Detalles del Schema
 
-### generateId()
+- **words array**: Solo contiene `{id, english, spanish, timesSeen, lastSeenSession, status}`
+  - `id`: Identificador único de la palabra
+  - `english`: Palabra en inglés
+  - `spanish`: Traducción al español
+  - `timesSeen`: Contador de exposiciones (incrementado cada sesión)
+  - `lastSeenSession`: Fecha de la última sesión en que apareció la palabra
+  - `status`: Estado actual - "new", "review" o "known"
+- **status values**: "new" | "review" | "known"
+- **totalWordsLearned**: `data.words.length` (conteo simple de todas las palabras en el banco)
+- **Campos eliminados**: difficulty, repetitionLevel, nextReview, correctAnswers
+
+---
+
+## 2. Funciones de Utilidad (Simplificadas)
+
+### generateId(prefix = '')
 
 ```javascript
 function generateId(prefix = '') {
@@ -72,217 +62,92 @@ function generateId(prefix = '') {
 }
 ```
 
-### validateSchema()
+### updateWordStatus(wordId, localStorageData)
+
+Incrementa `timesSeen` en 1 y actualiza el `status` de la palabra según umbral simple:
+- Si `timesSeen >= 3`, status = "known"
+- Si `timesSeen < 3` y status era "new", mantener o mover a "review"
+- Actualiza `lastSeenSession` con la fecha actual
+
+---
+
+## 3. Lógica de Palabras por Sesión
+
+Three scenarios for word selection:
+
+### 1. Desde cero (new words)
+- Palabras con status "new" que nunca han sido vistas en una sesión
+- Se marcan como "review" después de la primera exposición
+- `timesSeen` incrementa de 0 a 1
+
+### 2. Sesión de repetición (review words)
+- Palabras con status "review" que ya han sido vistas anteriormente
+- Se mantienen en "review" o pasan a "known" si timesSeen >= 3
+- El usuario las vuelve a ver para reforzar exposición
+
+### 3. Múltiples sesiones
+- La misma palabra puede aparecer en múltiples sesiones consecutivas
+- Cada aparición incrementa `timesSeen` en 1
+- El status progresa naturalmente: "new" → "review" → "known" basándose en el contador
+
+No hay scoring, solo tracking de exposición.
+
+---
+
+## 4. Flujo de Actualización Después de Sesión
+
+Después de cada sesión de práctica:
+
+1. Para cada palabra vista en la sesión:
+   - Incrementar `word.timesSeen` en 1
+   - Actualizar `word.lastSeenSession` a la fecha/hora actual
+   - Aplicar umbral simple:
+     - `timesSeen >= 3` → `status = "known"`
+     - `timesSeen < 3` → mantener o mover a "review" si era "new"
+
+2. Ejemplo de progreso:
+   - Nueva palabra vista 1ª vez: `timesSeen=1`, status="review" (o "new" dependiendo de implementación)
+   - Segunda sesión: `timesSeen=2`, status="review"
+   - Tercera sesión: `timesSeen=3`, status="known" → palabra considerada aprendida
+
+3. `totalWordsLearned` = número total de palabras en `data.words` (independientemente de su status)
+
+---
+
+## 5. Validaciones
+
+### No duplicate IDs in session
+- Verificar que no haya palabras con el mismo `id` en la misma sesión de estudio
+- Si se detecta duplicado, seleccionar palabra alternativa del bank
+
+### Available words check
+- Validar que las palabras seleccionadas para la sesión existan en `data.words`
+- Contar palabras "new" vs "review" disponibles
+- Si no hay suficientes palabras disponibles, ajustar `selectedCount` automáticamente
+
+### Validación de disponibilidad de palabras
 
 ```javascript
-function validateSchema(data) {
-  const requiredKeys = ['user', 'words', 'sessions', 'stats', 'settings', 'debts'];
-  
-  for (const key of requiredKeys) {
-    if (!(key in data)) {
-      return { valid: false, error: `Missing key: ${key}` };
-    }
-  }
-  
-  if (!data.user.name || typeof data.user.name !== 'string') {
-    return { valid: false, error: 'Invalid user name' };
-  }
-  
-  if (!Array.isArray(data.words)) {
-    return { valid: false, error: 'Words must be an array' };
-  }
-  
-  if (!Array.isArray(data.sessions)) {
-    return { valid: false, error: 'Sessions must be an array' };
-  }
-  
-  const validDifficulties = ['easy', 'intermediate', 'difficult'];
-  for (const word of data.words) {
-    if (!validDifficulties.includes(word.difficulty)) {
-      return { valid: false, error: `Invalid difficulty for word: ${word.id}` };
-    }
-  }
-  
-  return { valid: true };
-}
-```
-
-### calculateNextReview()
-
-```javascript
-function calculateNextReview(currentLevel, wasCorrect) {
-  const now = new Date();
-  let nextLevel;
-  let nextDate;
-  
-  if (wasCorrect) {
-    if (currentLevel === 1) {
-      nextLevel = 1;
-      nextDate = new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000);
-    } else if (currentLevel === 2) {
-      nextLevel = 1;
-      nextDate = new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000);
-    } else {
-      nextLevel = 2;
-      nextDate = new Date(now.getTime() + 2 * 24 * 60 * 60 * 1000);
-    }
-  } else {
-    nextLevel = 3;
-    nextDate = new Date(now.getTime() + 1 * 24 * 60 * 60 * 1000);
-  }
-  
-  return { level: nextLevel, nextReview: nextDate.toISOString() };
-}
-```
-
-## 3. Estrategia de Repetición Espaciada
-
-### Niveles de Dificultad
-
-| Nivel | Nombre | Intervalo | Condición |
-|-------|--------|-----------|-----------|
-| 1 | Fácil | 14 días | Palabra respondida correctamente 2+ veces consecutivas |
-| 2 | Intermedia | 2 sesiones (~2 días) | Palabra respondida correctamente 1 vez |
-| 3 | Difícil | Siguiente sesión | Palabra fallada o vista por primera vez |
-
-### Flujo de Repetición
-
-```
-Palabra nueva → Nivel 3 (siguiente sesión)
-         ↓
-    ¿Correcta?
-    ↓         ↓
-   Sí        No
-    ↓         ↓
-  Nivel 2   Nivel 3
-  (2 días)  (1 día)
-    ↓
-    ¿Correcta?
-    ↓         ↓
-   Sí        No
-    ↓         ↓
-  Nivel 1   Nivel 3
-  (14 días) (1 día)
-```
-
-## 4. Manejo de Deudas
-
-### Reglas
-
-1. **Acumulación**: Si el usuario no practica un día, se suma 1 deuda
-2. **Pago**: Cada sesión completada reduce 1 deuda
-3. **Tope**: Máximo 5 deudas acumuladas (no se acumula más)
-
-### Pseudocódigo
-
-```javascript
-function checkDebts(userData, lastSessionDate) {
-  const today = new Date();
-  const lastDate = new Date(lastSessionDate);
-  const daysDiff = Math.floor((today - lastDate) / (1000 * 60 * 60 * 24));
-  
-  if (daysDiff > 1) {
-    const newDebts = Math.min(daysDiff - 1, userData.debts.maxDebts - userData.debts.count);
-    userData.debts.count = Math.min(userData.debts.count + newDebts, userData.debts.maxDebts);
-    
-    userData.debts.history.push({
-      date: today.toISOString(),
-      amount: newDebts,
-      reason: `No practicó por ${daysDiff} días`
-    });
-  }
-  
-  return userData;
-}
-
-function payDebt(userData) {
-  if (userData.debts.count > 0) {
-    userData.debts.count--;
-    return true;
-  }
-  return false;
-}
-```
-
-## 5. Validaciones de Integridad
-
-### Reglas de Negocio
-
-| Validación | Descripción | Acción |
-|------------|-------------|--------|
-| dailyWordCount | Debe ser 10, 20 o 30 | Rechazar valor inválido |
-| wordsPerSession | No puede exceder words disponibles | Seleccionar disponibles |
-| duplicateWord | No repetir palabra en misma sesión | Seleccionar otra |
-| sessionComplete | Todas las palabras deben ser revisadas | Marcar como incompleta |
-| maxDebts | No exceder 5 deudas | Mantener en 5 |
-| nextReviewDate | No puede ser en el pasado | Usar fecha actual |
-
-### Función de Validación de Sesión
-
-```javascript
-function validateSession(session, availableWords) {
+function validateWordsForSession(wordIds, localStorageData) {
   const errors = [];
+  const availableIds = localStorageData.words.map(w => w.id);
   
-  if (session.wordsStudied.length === 0) {
-    errors.push('Session has no words studied');
+  // Verificar duplicados
+  const uniqueIds = new Set(wordIds);
+  if (uniqueIds.size !== wordIds.length) {
+    errors.push('Duplicate word IDs in session');
   }
   
-  const duplicates = session.wordsStudied.filter(
-    (word, index) => session.wordsStudied.indexOf(word) !== index
-  );
-  
-  if (duplicates.length > 0) {
-    errors.push('Duplicate words in session');
-  }
-  
-  const unavailable = session.wordsStudied.filter(
-    wordId => !availableWords.includes(wordId)
-  );
-  
-  if (unavailable.length > 0) {
-    errors.push('Words not available for study');
+  // Verificar que todas existan
+  for (const id of wordIds) {
+    if (!availableIds.includes(id)) {
+      errors.push(`Word not available: ${id}`);
+    }
   }
   
   return {
     valid: errors.length === 0,
     errors
-  };
-}
-```
-
-### Inicialización de Datos
-
-```javascript
-function initializeData(userName) {
-  return {
-    user: {
-      name: userName,
-      createdAt: new Date().toISOString(),
-      lastActivity: new Date().toISOString()
-    },
-    words: [],
-    sessions: [],
-    stats: {
-      totalWordsLearned: 0,
-      totalSessions: 0,
-      totalDaysActive: 0,
-      currentStreak: 0,
-      longestStreak: 0,
-      averageScore: 0,
-      wordsMastered: 0,
-      lastSessionDate: null
-    },
-    settings: {
-      dailyWordCount: 10,
-      notificationsEnabled: true,
-      notificationTime: '09:00',
-      language: 'es'
-    },
-    debts: {
-      count: 0,
-      maxDebts: 5,
-      history: []
-    }
   };
 }
 ```
