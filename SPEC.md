@@ -1,5 +1,7 @@
 # SPEC.md - English Reminder
 
+> Documento original. El guardado de datos, las cuentas y la repetición espaciada actuales están en el [README](README.md).
+
 ## 1. Resumen del Proyecto
 
 **English Reminder** es una Progressive Web App (PWA) diseñada para ayudar a jóvenes y adultos a aprender vocabulario en inglés mediante práctica diaria con repetición espaciada, con una base de 300 palabras predefinidas en 15 categorías.
