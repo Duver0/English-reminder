@@ -30,7 +30,7 @@
       <button class="btn-primary" data-account="signup">Crear cuenta</button>
       <button class="btn-secondary" data-account="signin">Ya tengo cuenta</button>
       <button class="btn-link" data-account="guest">Practicar sin cuenta</button>
-      <button class="btn-link hidden" data-install>Instalar la app en este equipo</button>
+      <button class="btn-link hidden" data-install>Instalar la app</button>
     </div>
   </main>
 
@@ -79,7 +79,7 @@
       </button>
     </header>
 
-    <button class="btn-secondary hidden" data-install>Instalar la app en este equipo</button>
+    <button class="btn-secondary hidden" data-install>Instalar la app</button>
     <button class="notice notice-action" id="account-notice"></button>
     <p class="notice notice-warning" id="debt-alert"></p>
 
@@ -202,7 +202,7 @@
 
     <section class="card" id="install-section">
       <h2 class="card-title">Instalar la app</h2>
-      <p class="card-desc" id="install-help"></p>
+      <p class="card-desc">Ábrela desde tu pantalla de inicio, también sin conexión.</p>
       <button class="btn-secondary hidden" data-install>Instalar</button>
     </section>
 
@@ -249,6 +249,16 @@
         <button type="submit" class="btn-primary">Guardar</button>
       </div>
     </form>
+  </dialog>
+
+  <!-- Instalar la app -->
+  <dialog id="install-dialog" class="modal" aria-labelledby="install-title">
+    <h2 class="card-title" id="install-title">Instalar la app</h2>
+    <p id="install-text" role="status"></p>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="install-close-btn">Cerrar</button>
+      <button class="btn-primary" id="install-action-btn"></button>
+    </div>
   </dialog>
 
   <div id="confetti-container" class="confetti-container" aria-hidden="true"></div>
