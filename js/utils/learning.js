@@ -15,6 +15,15 @@ const Learning = {
   INTERMEDIATE_SESSIONS: 2,
   MAX_DEBTS: 5,
 
+  // Palabras que estaban repetidas en dos temas: su progreso pasa a la que quedó.
+  // No reutilizar estos ids en el banco.
+  REPLACED_IDS: {
+    work_3: 'technology_4',
+    technology_1: 'work_11',
+    technology_2: 'work_12',
+    emotions_6: 'health_8'
+  },
+
   /** Número de día local; restar dos da días de calendario, sin líos de horario de verano */
   dayNumber(date) {
     const d = new Date(date);
@@ -46,15 +55,19 @@ const Learning = {
 
     const words = new Map();
     for (const w of Array.isArray(raw.words) ? raw.words : []) {
-      const id = w && (w.id || w.wordId);
-      if (!id) continue;
-      words.set(id, {
+      const savedId = w && (w.id || w.wordId);
+      if (!savedId) continue;
+      const id = this.REPLACED_IDS[savedId] || savedId;
+      const entry = {
         id,
         // Los datos viejos no guardaban la dificultad: se repasan pronto
         difficulty: this.DIFFICULTIES.includes(w.difficulty) ? w.difficulty : 'intermediate',
         timesSeen: Number(w.timesSeen) || 1,
         lastSeen: iso(w.lastSeen || w.lastSeenSession || w.lastReviewed) || createdAt
-      });
+      };
+      // Si se estudiaron las dos repetidas, vale la respuesta más reciente
+      const previous = words.get(id);
+      if (!previous || entry.lastSeen >= previous.lastSeen) words.set(id, entry);
     }
 
     const sessions = new Map();

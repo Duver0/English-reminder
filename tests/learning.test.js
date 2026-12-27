@@ -13,6 +13,9 @@ test('el banco tiene 500 palabras, sin ids repetidos ni campos vacíos', () => {
   assert.equal(WORDS.length, 500);
   assert.equal(new Set(WORDS.map(w => w.id)).size, WORDS.length);
   assert.ok(WORDS.every(w => w.english && w.spanish && w.category && w.example));
+  // "Fish" sale dos veces porque tiene dos significados: pescado y pez
+  const english = WORDS.map(w => w.english.toLowerCase());
+  assert.deepEqual(english.filter((w, i) => english.indexOf(w) !== i), ['fish']);
 });
 
 test('difícil vuelve en la siguiente sesión, intermedia en 2, fácil en 14 días', () => {
@@ -116,4 +119,16 @@ test('los datos de versiones anteriores se convierten sin perder palabras ni ses
   assert.equal(data.settings.reminders[0].deleted, false);
   assert.equal(Learning.fingerprint(Learning.normalize(data)), Learning.fingerprint(data));
   assert.equal(Learning.normalize({ foo: 1 }), null);
+});
+
+test('el progreso de una palabra repetida pasa a la que quedó en el banco', () => {
+  const ids = new Set(WORDS.map(w => w.id));
+  for (const [oldId, id] of Object.entries(Learning.REPLACED_IDS)) {
+    assert.ok(!ids.has(oldId) && ids.has(id));
+  }
+  const words = [word('technology_1', 'easy', 3), word('work_11', 'difficult', 2), word('emotions_6', 'easy', 1)];
+  const saved = Learning.normalize(dataWith(words)).words;
+  assert.deepEqual(saved.map(w => [w.id, w.difficulty]), [['work_11', 'easy'], ['health_8', 'easy']]);
+  const reversed = Learning.normalize(dataWith([...words].reverse())).words;
+  assert.equal(reversed.find(w => w.id === 'work_11').difficulty, 'easy');
 });

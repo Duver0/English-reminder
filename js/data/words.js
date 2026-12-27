@@ -81,7 +81,7 @@ const PREDEFINED_WORDS = [
   // ============================================
   { id: 'work_1', english: 'Office', spanish: 'Oficina', category: 'work', example: 'I work in an office.' },
   { id: 'work_2', english: 'Meeting', spanish: 'Reunión', category: 'work', example: 'We have a meeting at 10 AM.' },
-  { id: 'work_3', english: 'Email', spanish: 'Correo', category: 'work', example: 'I sent you an email yesterday.' },
+  { id: 'work_21', english: 'Company', spanish: 'Empresa', category: 'work', example: 'My company has two offices.' },
   { id: 'work_4', english: 'Boss', spanish: 'Jefe', category: 'work', example: 'My boss is very demanding.' },
   { id: 'work_5', english: 'Team', spanish: 'Equipo', category: 'work', example: 'Our team won the project.' },
   { id: 'work_6', english: 'Project', spanish: 'Proyecto', category: 'work', example: 'This project is very important.' },
@@ -276,7 +276,7 @@ const PREDEFINED_WORDS = [
   { id: 'emotions_3', english: 'Angry', spanish: 'Enojado', category: 'emotions', example: 'He is very angry right now.' },
   { id: 'emotions_4', english: 'Scared', spanish: 'Asustado', category: 'emotions', example: 'The child is scared of the dark.' },
   { id: 'emotions_5', english: 'Surprised', spanish: 'Sorprendido', category: 'emotions', example: 'I was surprised by the gift.' },
-  { id: 'emotions_6', english: 'Tired', spanish: 'Cansado', category: 'emotions', example: 'I feel tired after working all day.' },
+  { id: 'emotions_21', english: 'Worried', spanish: 'Preocupado', category: 'emotions', example: 'I am worried about the exam.' },
   { id: 'emotions_7', english: 'Excited', spanish: 'Emocionado', category: 'emotions', example: 'I am excited about the trip!' },
   { id: 'emotions_8', english: 'Nervous', spanish: 'Nervioso', category: 'emotions', example: 'She is nervous about the exam.' },
   { id: 'emotions_9', english: 'Calm', spanish: 'Tranquilo', category: 'emotions', example: 'I feel calm when I meditate.' },
@@ -295,8 +295,8 @@ const PREDEFINED_WORDS = [
   // ============================================
   // 13. TECHNOLOGY (Tecnologia) - 20 words
   // ============================================
-  { id: 'technology_1', english: 'Computer', spanish: 'Computadora', category: 'technology', example: 'I use my computer for work.' },
-  { id: 'technology_2', english: 'Phone', spanish: 'Teléfono', category: 'technology', example: 'My phone has a cracked screen.' },
+  { id: 'technology_21', english: 'Laptop', spanish: 'Computadora portátil', category: 'technology', example: 'I take my laptop to class.' },
+  { id: 'technology_22', english: 'Camera', spanish: 'Cámara', category: 'technology', example: 'This camera takes good pictures.' },
   { id: 'technology_3', english: 'Internet', spanish: 'Internet', category: 'technology', example: 'The internet is not working today.' },
   { id: 'technology_4', english: 'Email', spanish: 'Correo electrónico', category: 'technology', example: 'I checked my email this morning.' },
   { id: 'technology_5', english: 'Website', spanish: 'Página web', category: 'technology', example: 'This website is very useful.' },
