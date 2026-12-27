@@ -1,5 +1,5 @@
 // Cambia este nombre cuando cambie la lista de archivos
-const CACHE_NAME = 'engreminder-v3';
+const CACHE_NAME = 'engreminder-v4';
 
 // Rutas relativas (./) para que funcione en GitHub Pages (subcarpeta) y en local
 const STATIC_ASSETS = [
@@ -21,11 +21,13 @@ const STATIC_ASSETS = [
   './js/components/break.js',
   './js/components/summary.js',
   './js/components/settings.js',
+  './js/components/install.js',
   './js/app.js',
   './icons/icon.svg',
   './icons/icon-180.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
+  './icons/icon-maskable-512.png',
   './manifest.json'
 ];
 
