@@ -54,7 +54,7 @@ const App = {
     });
     document.getElementById('home-btn').addEventListener('click', () => this.goHome());
 
-    this.setupInstallPrompt();
+    InstallComponent.init();
 
     // Los enlaces de los correos vuelven aquí; si vencieron, el error llega en la dirección
     const linkError = new URLSearchParams(location.hash.slice(1)).get('error_code');
@@ -112,24 +112,6 @@ const App = {
     if (name === 'selector') SelectorComponent.show();
     if (name === 'settings') SettingsComponent.show();
     if (name === 'break') BreakComponent.show(PracticeComponent.hasPendingWords());
-  },
-
-  setupInstallPrompt() {
-    const btn = document.getElementById('install-btn');
-    let prompt = null;
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      prompt = e;
-      btn.classList.remove('hidden');
-    });
-    btn.addEventListener('click', async () => {
-      if (!prompt) return;
-      prompt.prompt();
-      await prompt.userChoice;
-      prompt = null;
-      btn.classList.add('hidden');
-    });
-    window.addEventListener('appinstalled', () => btn.classList.add('hidden'));
   }
 };
 
