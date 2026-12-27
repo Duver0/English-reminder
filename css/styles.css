@@ -223,6 +223,20 @@ button:disabled {
   border-color: var(--primary);
 }
 
+.password-row {
+  position: relative;
+}
+
+.password-row .form-input {
+  padding-right: 88px;
+}
+
+.password-row .btn-link {
+  position: absolute;
+  top: 3px;
+  right: 4px;
+}
+
 .form-hint {
   margin-top: 6px;
   font-size: 14px;
@@ -358,7 +372,8 @@ button:disabled {
   font-weight: 600;
 }
 
-.mix-label output {
+.mix-label strong {
+  margin-left: 4px;
   font-size: 20px;
   color: var(--primary);
 }
@@ -392,13 +407,26 @@ button:disabled {
   box-shadow: 0 1px 4px rgba(31, 41, 55, 0.4);
 }
 
-.mix-description {
+.mix-description:not(:empty) {
   margin-top: 12px;
   font-size: 15px;
   color: var(--text-light);
 }
 
+.pomodoro-info {
+  font-size: 15px;
+  color: var(--text-light);
+}
+
+.pomodoro-info strong {
+  color: var(--text);
+}
+
 /* Práctica */
+.practice-header > * {
+  white-space: nowrap;
+}
+
 #progress-text {
   font-weight: 600;
   color: var(--text-light);
@@ -506,6 +534,21 @@ button:disabled {
 .easy { background: var(--success-bg); color: var(--success-text); }
 .medium { background: var(--warning-bg); color: var(--warning-text); }
 .hard { background: var(--danger-bg); color: var(--danger-text); }
+
+.pomodoro-timer {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* Descanso */
+.break-time {
+  font-size: 72px;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: #047857;
+}
 
 /* Resumen */
 .summary-list div {

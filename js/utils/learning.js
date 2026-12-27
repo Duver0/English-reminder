@@ -28,6 +28,7 @@ const Learning = {
       user: { name, createdAt: iso, updatedAt: iso },
       words: [],
       sessions: [],
+      pomodoros: [],
       settings: { reminders: [] },
       resetAt: null
     };
@@ -70,6 +71,10 @@ const Learning = {
       });
     }
 
+    const pomodoros = (Array.isArray(raw.pomodoros) ? raw.pomodoros : [])
+      .filter(p => p && p.id && iso(p.date))
+      .map(p => ({ id: String(p.id), date: iso(p.date) }));
+
     const reminders = ((raw.settings && raw.settings.reminders) || [])
       .filter(r => r && r.id)
       .map(r => ({
@@ -92,6 +97,7 @@ const Learning = {
       },
       words: [...words.values()],
       sessions: [...sessions.values()].sort((a, b) => a.date.localeCompare(b.date)),
+      pomodoros,
       settings: { reminders },
       resetAt: iso(raw.resetAt)
     };
@@ -122,6 +128,7 @@ const Learning = {
       sessions: byId(a.sessions, b.sessions, x => x)
         .filter(s => alive(s.date))
         .sort((x, y) => x.date.localeCompare(y.date)),
+      pomodoros: byId(a.pomodoros, b.pomodoros, x => x).filter(p => alive(p.date)),
       settings: {
         reminders: byId(a.settings.reminders, b.settings.reminders,
           (x, y) => (y.updatedAt > x.updatedAt ? y : x))
@@ -159,11 +166,25 @@ const Learning = {
   },
 
   /**
-   * Arma una sesión de "total" palabras, con "newCount" nuevas si es posible.
-   * Si no hay suficientes por repasar, completa con nuevas (salvo que se pidan 0)
-   * y por último con palabras ya vistas que aún no tocaban.
+   * Cuántas palabras nuevas se pueden elegir para una sesión de "total" palabras.
+   * El mínimo existe porque solo se puede repasar lo que ya se estudió.
+   */
+  newWordLimits(data, bank, total) {
+    const inBank = new Set(bank.map(w => w.id));
+    const studied = data.words.filter(w => inBank.has(w.id)).length;
+    return {
+      min: Math.max(0, total - studied),
+      max: Math.min(total, bank.length - studied)
+    };
+  },
+
+  /**
+   * Arma una sesión con exactamente "newCount" palabras nuevas y el resto de repaso.
+   * El repaso toma primero lo que ya toca y completa con lo visto hace más tiempo.
    */
   buildSession(data, bank, total, newCount, now = new Date(), random = Math.random) {
+    const { min, max } = this.newWordLimits(data, bank, total);
+    const news = Math.min(Math.max(newCount, min), max);
     const inBank = new Map(bank.map(w => [w.id, w]));
     const studied = new Set(data.words.map(w => w.id));
     const known = data.words.filter(w => inBank.has(w.id));
@@ -172,19 +193,14 @@ const Learning = {
     const early = known
       .filter(w => !dueIds.has(w.id))
       .sort((a, b) => a.lastSeen.localeCompare(b.lastSeen));
-    const fresh = this.shuffle(bank.filter(w => !studied.has(w.id)), random);
 
-    let news = Math.min(newCount, fresh.length, total);
-    let reviews = Math.min(due.length, total - news);
-    if (newCount > 0 || known.length === 0) news = Math.min(fresh.length, total - reviews);
-    reviews = Math.min(due.length, total - news);
-    const extra = Math.min(early.length, total - news - reviews);
-
-    const picked = [...due.slice(0, reviews), ...early.slice(0, extra), ...fresh.slice(0, news)];
+    const review = [...due, ...early].slice(0, total - news);
+    const fresh = this.shuffle(bank.filter(w => !studied.has(w.id)), random).slice(0, news);
     return {
-      words: this.shuffle(picked.map(w => inBank.get(w.id)), random),
-      newCount: news,
-      reviewCount: reviews + extra
+      words: this.shuffle([...review, ...fresh].map(w => inBank.get(w.id)), random),
+      newIds: fresh.map(w => w.id),
+      newCount: fresh.length,
+      reviewCount: review.length
     };
   },
 
@@ -224,7 +240,8 @@ const Learning = {
       totalSessions: data.sessions.length,
       studied: data.words.length,
       mastered: data.words.filter(w => w.difficulty === 'easy').length,
-      due: this.dueWords(data, now).length
+      due: this.dueWords(data, now).length,
+      pomodorosToday: data.pomodoros.filter(p => this.dayNumber(p.date) === today).length
     };
   },
 

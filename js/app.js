@@ -13,13 +13,10 @@ const App = {
         SyncManager.handleAuth('SIGNED_IN', session);
         this.goHome();
       },
-      onPasswordChanged: () => this.goHome()
+      onSaved: () => this.goHome()
     });
     SelectorComponent.init({
-      onStart: (plan) => {
-        this.showScreen('practice');
-        PracticeComponent.start(plan);
-      },
+      onStart: (plan) => this.startPractice(plan),
       onSettings: () => this.showScreen('settings'),
       onAccount: (mode) => this.openAccountForm(mode)
     });
@@ -28,15 +25,32 @@ const App = {
         this.showScreen('summary');
         SummaryComponent.show(summary);
       },
+      onRated: () => {
+        if (Pomodoro.isBreakDue()) this.takeBreak();
+      },
       onExit: () => this.goHome()
+    });
+    BreakComponent.init(() => Pomodoro.endBreak());
+    Pomodoro.init({
+      isFocusing: () => this.currentScreen === 'practice',
+      onTick: () => {
+        if (this.currentScreen === 'practice') PracticeComponent.tick();
+        if (this.currentScreen === 'break') BreakComponent.tick();
+      },
+      onBreakEnd: (finished) => {
+        if (finished) NotificationManager.show('Terminó el descanso', { body: 'Vuelve a practicar.', tag: 'pomodoro' });
+        if (this.currentScreen !== 'break') return;
+        if (PracticeComponent.hasPendingWords()) this.showScreen('practice');
+        else this.goHome();
+      }
     });
     SettingsComponent.init({
       onBack: () => this.goHome(),
       onSignedOut: () => this.goHome()
     });
     document.getElementById('new-session-btn').addEventListener('click', () => {
-      this.showScreen('practice');
-      PracticeComponent.start(SelectorComponent.plan());
+      if (Pomodoro.isBreakDue()) this.takeBreak();
+      else this.startPractice(SelectorComponent.plan());
     });
     document.getElementById('home-btn').addEventListener('click', () => this.goHome());
 
@@ -60,6 +74,7 @@ const App = {
     });
 
     this.goHome();
+    if (Pomodoro.phase === 'break' && StorageManager.getData()) this.showScreen('break');
     if (linkError) {
       history.replaceState(null, '', location.pathname);
       this.openAccountForm('signin');
@@ -73,6 +88,18 @@ const App = {
     NotificationManager.scheduleAll();
   },
 
+  startPractice(plan) {
+    // Empezar a practicar durante un descanso equivale a saltarlo
+    if (Pomodoro.phase === 'break' || Pomodoro.isBreakDue()) Pomodoro.endBreak();
+    PracticeComponent.start(plan);
+    this.showScreen('practice');
+  },
+
+  takeBreak() {
+    Pomodoro.startBreak(Learning.stats(StorageManager.getData()).pomodorosToday);
+    this.showScreen('break');
+  },
+
   openAccountForm(mode) {
     this.showScreen('account');
     AccountComponent.show(mode);
@@ -84,6 +111,7 @@ const App = {
     window.scrollTo(0, 0);
     if (name === 'selector') SelectorComponent.show();
     if (name === 'settings') SettingsComponent.show();
+    if (name === 'break') BreakComponent.show(PracticeComponent.hasPendingWords());
   },
 
   setupInstallPrompt() {

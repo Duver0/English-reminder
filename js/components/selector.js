@@ -9,22 +9,19 @@ const SelectorComponent = {
 
   init({ onStart, onSettings, onAccount }) {
     this.onStart = onStart;
-    this.count = 10;
-    this.newWords = 5;
+    this.loadChoice();
     this.sessionBtns = document.querySelectorAll('.session-btn');
     this.slider = document.getElementById('mix-slider');
 
     this.sessionBtns.forEach(btn => {
       btn.addEventListener('click', () => {
-        // La mitad nuevas es un buen punto de partida para cada tamaño
         this.count = Number(btn.dataset.count);
-        this.newWords = this.count / 2;
-        this.renderOptions();
+        this.saveChoice();
       });
     });
     this.slider.addEventListener('input', () => {
       this.newWords = Number(this.slider.value);
-      this.renderOptions();
+      this.saveChoice();
     });
     document.getElementById('start-session-btn').addEventListener('click', () => this.onStart(this.plan()));
     document.getElementById('settings-btn').addEventListener('click', onSettings);
@@ -33,8 +30,30 @@ const SelectorComponent = {
     });
   },
 
+  loadChoice() {
+    let saved = null;
+    try {
+      saved = JSON.parse(localStorage.getItem('englishReminder_choice'));
+    } catch (e) {
+      console.warn('No se pudo leer la última elección:', e);
+    }
+    this.count = saved && [10, 20, 30].includes(saved.count) ? saved.count : 10;
+    this.newWords = saved && Number.isInteger(saved.newWords) ? saved.newWords : 5;
+  },
+
+  saveChoice() {
+    localStorage.setItem('englishReminder_choice', JSON.stringify({ count: this.count, newWords: this.newWords }));
+    this.renderOptions();
+  },
+
+  /** Lo que la persona eligió, dentro de lo que hoy es posible */
+  newCount() {
+    const { min, max } = Learning.newWordLimits(StorageManager.getData(), PREDEFINED_WORDS, this.count);
+    return Math.min(Math.max(this.newWords, min), max);
+  },
+
   plan() {
-    return Learning.buildSession(StorageManager.getData(), PREDEFINED_WORDS, this.count, this.newWords);
+    return Learning.buildSession(StorageManager.getData(), PREDEFINED_WORDS, this.count, this.newCount());
   },
 
   show() {
@@ -53,6 +72,11 @@ const SelectorComponent = {
       ? 'Tienes 1 sesión pendiente. Completa una para ponerte al día.'
       : `Tienes ${stats.debts} sesiones pendientes. Cada sesión que completes descuenta una.`;
 
+    document.getElementById('pomodoro-today').textContent = `· ${stats.pomodorosToday} hoy`;
+    document.getElementById('pomodoro-desc').textContent = Pomodoro.focusLeft < Pomodoro.FOCUS_MS && Pomodoro.focusLeft > 0
+      ? `Tienes uno en pausa: le quedan ${Pomodoro.timeLeft()}.`
+      : '25 minutos de práctica y 5 de descanso.';
+
     this.renderStatus();
     this.renderOptions();
   },
@@ -70,9 +94,9 @@ const SelectorComponent = {
 
   renderOptions() {
     const data = StorageManager.getData();
-    const available = PREDEFINED_WORDS.length - data.words.length;
-    const max = Math.max(0, Math.min(this.count, available));
-    this.newWords = Math.min(this.newWords, max);
+    const { min, max } = Learning.newWordLimits(data, PREDEFINED_WORDS, this.count);
+    const newCount = this.newCount();
+    const reviewCount = this.count - newCount;
 
     this.sessionBtns.forEach(btn => {
       const selected = Number(btn.dataset.count) === this.count;
@@ -80,20 +104,22 @@ const SelectorComponent = {
       btn.setAttribute('aria-pressed', selected);
     });
 
-    // Sin nada que repasar todavía, todas las palabras son nuevas y no hay nada que elegir
-    const canChoose = data.words.length > 0 && max > 0;
-    document.getElementById('mix-section').classList.toggle('hidden', !canChoose);
+    document.getElementById('mix-section').classList.toggle('hidden', min >= max);
+    this.slider.min = min;
     this.slider.max = max;
-    this.slider.value = this.newWords;
-    this.slider.style.setProperty('--fill', `${max ? (this.newWords / max) * 100 : 0}%`);
-    document.getElementById('mix-value').textContent = this.newWords;
+    this.slider.value = newCount;
+    this.slider.style.setProperty('--fill', `${max > min ? ((newCount - min) / (max - min)) * 100 : 0}%`);
+    this.slider.setAttribute('aria-valuetext', `${newCount} nuevas y ${reviewCount} de repaso`);
+    document.getElementById('mix-new').textContent = newCount;
+    document.getElementById('mix-review').textContent = reviewCount;
 
-    const { newCount, reviewCount } = this.plan();
-    const parts = [];
-    if (reviewCount) parts.push(`${reviewCount} de repaso`);
-    if (newCount) parts.push(newCount === 1 ? '1 nueva' : `${newCount} nuevas`);
-    const reason = canChoose && newCount > this.newWords ? '. Todavía hay pocas por repasar.' : '';
-    document.getElementById('mix-description').textContent = `Tu sesión: ${parts.join(' + ')}${reason}`;
+    // Explica el límite cuando no se puede elegir todo el rango
+    let hint = '';
+    if (data.words.length === 0) hint = `Serán ${newCount} nuevas: todavía no tienes palabras para repasar.`;
+    else if (min > 0) hint = `Por ahora puedes repasar hasta ${this.count - min}: son las que ya estudiaste.`;
+    else if (max === 0) hint = 'Ya viste todas las palabras: la sesión es de repaso.';
+    else if (max < this.count) hint = `Solo ${max === 1 ? 'queda 1 palabra nueva' : `quedan ${max} palabras nuevas`}.`;
+    document.getElementById('mix-description').textContent = hint;
   }
 };
 

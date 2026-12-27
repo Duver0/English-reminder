@@ -32,7 +32,7 @@ const SettingsComponent = {
   renderAccount() {
     const signedIn = Boolean(StorageManager.accountId());
     document.getElementById('account-guest-actions').classList.toggle('hidden', signedIn);
-    document.getElementById('sign-out-btn').classList.toggle('hidden', !signedIn);
+    document.getElementById('account-user-actions').classList.toggle('hidden', !signedIn);
     const texts = {
       guest: 'Practicas sin cuenta: tu progreso solo está en este equipo.',
       saving: 'Guardando tu progreso…',
@@ -41,6 +41,14 @@ const SettingsComponent = {
       expired: 'Tu sesión venció. Vuelve a iniciar sesión desde el inicio para seguir guardando.'
     };
     document.getElementById('account-info').textContent = texts[SyncManager.status];
+    if (signedIn) this.renderRecoveryEmail();
+  },
+
+  async renderRecoveryEmail() {
+    const email = await SyncManager.recoveryEmail();
+    document.getElementById('recovery-email-btn').textContent = email
+      ? `Cambiar correo de recuperación (${email})`
+      : 'Agregar correo de recuperación';
   },
 
   async signOut() {

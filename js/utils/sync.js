@@ -34,8 +34,7 @@ const SyncManager = {
     if (session && !this.signingOut) {
       const user = session.user;
       if (StorageManager.accountId() !== user.id) {
-        const fallback = (user.email || '').split('@')[0];
-        StorageManager.openAccount(user.id, (user.user_metadata || {}).name || fallback);
+        StorageManager.openAccount(user.id, (user.user_metadata || {}).username || 'estudiante');
         this.onAccountOpened();
       }
       this.sync();
@@ -137,36 +136,66 @@ const SyncManager = {
   async run(action) {
     if (!this.client) return { message: 'Las cuentas no están disponibles ahora. Puedes practicar sin cuenta.' };
     try {
-      const { data, error } = await action(this.client.auth);
+      const { data, error } = await action();
       return error ? { message: this.explain(error) } : { data };
     } catch (e) {
       return { message: this.explain(e) };
     }
   },
 
-  async signUp(name, email, password) {
-    const result = await this.run(auth => auth.signUp({
-      email, password, options: { data: { name }, emailRedirectTo: this.redirectUrl() }
-    }));
-    if (result.message) return result;
-    const { user, session } = result.data;
-    // Supabase no dice que el correo ya existe, pero devuelve la cuenta sin identidades
-    if (!session && user && user.identities && user.identities.length === 0) {
-      return { message: this.explain({ code: 'user_already_exists' }) };
-    }
-    return { needsConfirmation: !session, session };
+  /** Llama a la función "account" de Supabase (supabase/functions/account) */
+  async callAccount(body) {
+    const { data, error } = await this.client.functions.invoke('account', { body });
+    if (!error) return { data };
+    if (!error.context || !error.context.json) return { error };
+    return { error: await error.context.json().catch(() => error) };
   },
 
-  signIn(email, password) {
-    return this.run(auth => auth.signInWithPassword({ email, password }));
+  /** Crear cuenta y entrar responden igual: con una sesión lista para usar */
+  openSession(body) {
+    return this.run(async () => {
+      const { data, error } = await this.callAccount(body);
+      return error ? { error } : this.client.auth.setSession(data);
+    });
+  },
+
+  signUp(username, password, email) {
+    return this.openSession({ action: 'signup', username, password, email });
+  },
+
+  signIn(username, password) {
+    return this.openSession({ action: 'signin', username, password });
+  },
+
+  async currentUser() {
+    if (!this.client) return null;
+    const { data } = await this.client.auth.getSession();
+    return data.session ? data.session.user : null;
+  },
+
+  /** Correo de recuperación, o null si la cuenta no tiene */
+  async recoveryEmail() {
+    const user = await this.currentUser();
+    return user && user.email && !user.email.endsWith('.invalid') ? user.email : null;
+  },
+
+  setRecoveryEmail(password, email) {
+    return this.run(async () => {
+      const user = await this.currentUser();
+      if (!user) return { error: { code: 'session_not_found' } };
+      const { username } = user.user_metadata;
+      const { error } = await this.callAccount({ action: 'set-email', username, password, email });
+      // La sesión guarda una copia del correo: hay que renovarla
+      return error ? { error } : this.client.auth.refreshSession();
+    });
   },
 
   sendPasswordReset(email) {
-    return this.run(auth => auth.resetPasswordForEmail(email, { redirectTo: this.redirectUrl() }));
+    return this.run(() => this.client.auth.resetPasswordForEmail(email, { redirectTo: this.redirectUrl() }));
   },
 
   changePassword(password) {
-    return this.run(auth => auth.updateUser({ password }));
+    return this.run(() => this.client.auth.updateUser({ password }));
   },
 
   /** Cierra la sesión y quita de este equipo la copia de la cuenta */
@@ -186,10 +215,11 @@ const SyncManager = {
 
   explain(error) {
     const messages = {
-      invalid_credentials: 'El correo o la contraseña no coinciden.',
-      email_not_confirmed: 'Falta confirmar tu correo. Abre el enlace que te enviamos.',
-      user_already_exists: 'Ya hay una cuenta con ese correo. Inicia sesión.',
-      email_exists: 'Ya hay una cuenta con ese correo. Inicia sesión.',
+      invalid_credentials: 'El usuario o la contraseña no coinciden.',
+      username_taken: 'Ese nombre de usuario ya está en uso. Prueba con otro.',
+      invalid_username: 'El usuario debe tener de 3 a 20 letras sin tilde, números, puntos o guiones.',
+      email_exists: 'Ese correo ya pertenece a otra cuenta.',
+      session_not_found: 'Tu sesión venció. Inicia sesión de nuevo.',
       weak_password: 'Esa contraseña es muy débil. Usa una más larga.',
       same_password: 'La contraseña nueva debe ser distinta de la anterior.',
       email_address_invalid: 'Ese correo no es válido.',
@@ -198,7 +228,7 @@ const SyncManager = {
       over_request_rate_limit: 'Hubo muchos intentos. Espera unos minutos.'
     };
     if (messages[error.code]) return messages[error.code];
-    if (error.name === 'AuthRetryableFetchError' || !navigator.onLine) {
+    if (['AuthRetryableFetchError', 'FunctionsFetchError'].includes(error.name) || !navigator.onLine) {
       return 'No hay conexión con el servidor. Inténtalo de nuevo en un momento.';
     }
     return 'Algo salió mal. Inténtalo de nuevo.';

@@ -39,12 +39,25 @@ test('la sesión mezcla repaso y nuevas sin repetir palabras', () => {
   assert.equal(new Set(plan.words.map(w => w.id)).size, 10);
 });
 
-test('si falta repaso se completa con nuevas, salvo que se pidan 0', () => {
-  const studied = WORDS.slice(0, 12).map((w, i) => word(w.id, i < 2 ? 'difficult' : 'easy', 1));
-  const data = dataWith(studied, [session(1)]);
-  assert.equal(Learning.buildSession(data, WORDS, 10, 5, day(2)).newCount, 8);
-  const reviewOnly = Learning.buildSession(data, WORDS, 10, 0, day(2));
-  assert.deepEqual([reviewOnly.newCount, reviewOnly.reviewCount], [0, 10]);
+test('la sesión tiene exactamente las nuevas elegidas, aunque nada toque repasar', () => {
+  const data = dataWith(WORDS.slice(0, 30).map(w => word(w.id, 'easy', 1)), [session(1)]);
+  for (const total of [10, 20, 30]) {
+    for (let chosen = 0; chosen <= total; chosen++) {
+      const plan = Learning.buildSession(data, WORDS, total, chosen, day(2));
+      assert.deepEqual([plan.newCount, plan.reviewCount, plan.words.length], [chosen, total - chosen, total]);
+      const studied = new Set(data.words.map(w => w.id));
+      assert.equal(plan.words.filter(w => !studied.has(w.id)).length, chosen);
+    }
+  }
+});
+
+test('solo se ofrecen cantidades posibles', () => {
+  const limits = (n) => Learning.newWordLimits(dataWith(WORDS.slice(0, n).map(w => word(w.id, 'easy', 1))), WORDS, 10);
+  assert.deepEqual(limits(0), { min: 10, max: 10 });
+  assert.deepEqual(limits(3), { min: 7, max: 10 });
+  assert.deepEqual(limits(50), { min: 0, max: 10 });
+  assert.deepEqual(limits(WORDS.length - 4), { min: 0, max: 4 });
+  assert.deepEqual(limits(WORDS.length), { min: 0, max: 0 });
 });
 
 test('con todo el banco estudiado la sesión sigue completa', () => {

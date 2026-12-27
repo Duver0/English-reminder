@@ -109,10 +109,17 @@ const StorageManager = {
     });
   },
 
+  addPomodoro() {
+    return this.update(data => {
+      data.pomodoros.push({ id: this.newId('pomodoro'), date: new Date().toISOString() });
+    });
+  },
+
   resetProgress() {
     return this.update(data => {
       data.words = [];
       data.sessions = [];
+      data.pomodoros = [];
       data.resetAt = new Date().toISOString();
     });
   },

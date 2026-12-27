@@ -13,6 +13,11 @@ const SummaryComponent = {
     set('summary-easy', counts.easy);
     set('summary-intermediate', counts.intermediate);
     set('summary-difficult', counts.difficult);
+    const breakDue = Pomodoro.isBreakDue();
+    set('summary-pomodoro', breakDue
+      ? '¡Completaste un pomodoro! Te ganaste un descanso.'
+      : `A este pomodoro le quedan ${Pomodoro.timeLeft()}. Aprovéchalo con otra ronda.`);
+    set('new-session-btn', breakDue ? 'Tomar descanso' : 'Otra ronda de palabras');
     this.showConfetti();
   },
 
