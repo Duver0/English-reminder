@@ -1,6 +1,6 @@
 /**
  * Predefined English-Spanish Vocabulary
- * 413 words: 15 topics of 20 words each, plus common grammar words
+ * 500 words: 15 topics of 20 words each, plus common grammar words
  * Format: { id, english, spanish, category, example }
  */
 const PREDEFINED_WORDS = [
@@ -371,7 +371,7 @@ const PREDEFINED_WORDS = [
   { id: 'grammar_contraction_dont', english: "don't", spanish: 'no (negación)', category: 'contractions', example: "Don't worry about it" },
 
   // ============================================
-  // 17. GRAMMAR - Prepositions (10 words)
+  // 17. GRAMMAR - Prepositions (18 words)
   // ============================================
   { id: 'grammar_preposition_of', english: 'of', spanish: 'de', category: 'prepositions', example: "A cup of coffee" },
   { id: 'grammar_preposition_to', english: 'to', spanish: 'a', category: 'prepositions', example: "Going to the store" },
@@ -383,9 +383,17 @@ const PREDEFINED_WORDS = [
   { id: 'grammar_preposition_from', english: 'from', spanish: 'desde', category: 'prepositions', example: "From the city" },
   { id: 'grammar_preposition_by', english: 'by', spanish: 'por', category: 'prepositions', example: "By the way" },
   { id: 'grammar_preposition_about', english: 'about', spanish: 'sobre', category: 'prepositions', example: "Think about it" },
+  { id: 'grammar_preposition_under', english: 'under', spanish: 'debajo de', category: 'prepositions', example: "The cat is under the table." },
+  { id: 'grammar_preposition_between', english: 'between', spanish: 'entre', category: 'prepositions', example: "The bank is between two stores." },
+  { id: 'grammar_preposition_behind', english: 'behind', spanish: 'detrás de', category: 'prepositions', example: "The garden is behind the house." },
+  { id: 'grammar_preposition_near', english: 'near', spanish: 'cerca de', category: 'prepositions', example: "I live near the park." },
+  { id: 'grammar_preposition_without', english: 'without', spanish: 'sin', category: 'prepositions', example: "I drink coffee without sugar." },
+  { id: 'grammar_preposition_before', english: 'before', spanish: 'antes de', category: 'prepositions', example: "Wash your hands before lunch." },
+  { id: 'grammar_preposition_after', english: 'after', spanish: 'después de', category: 'prepositions', example: "We can talk after class." },
+  { id: 'grammar_preposition_during', english: 'during', spanish: 'durante', category: 'prepositions', example: "I slept during the movie." },
 
   // ============================================
-  // 18. GRAMMAR - Conjunctions (6 words)
+  // 18. GRAMMAR - Conjunctions (10 words)
   // ============================================
   { id: 'grammar_conjunction_and', english: 'and', spanish: 'y', category: 'conjunctions', example: "Bread and butter" },
   { id: 'grammar_conjunction_or', english: 'or', spanish: 'o', category: 'conjunctions', example: "Fish or meat" },
@@ -393,9 +401,13 @@ const PREDEFINED_WORDS = [
   { id: 'grammar_conjunction_if', english: 'if', spanish: 'si', category: 'conjunctions', example: "If it rains" },
   { id: 'grammar_conjunction_than', english: 'than', spanish: 'que', category: 'conjunctions', example: "Better than before" },
   { id: 'grammar_conjunction_because', english: 'because', spanish: 'porque', category: 'conjunctions', example: "Because I said so" },
+  { id: 'grammar_conjunction_so', english: 'so', spanish: 'así que', category: 'conjunctions', example: "It was late, so I went home." },
+  { id: 'grammar_conjunction_although', english: 'although', spanish: 'aunque', category: 'conjunctions', example: "Although it was raining, we went out." },
+  { id: 'grammar_conjunction_while', english: 'while', spanish: 'mientras', category: 'conjunctions', example: "I listen to music while I cook." },
+  { id: 'grammar_conjunction_until', english: 'until', spanish: 'hasta que', category: 'conjunctions', example: "Wait until I come back." },
 
   // ============================================
-  // 19. GRAMMAR - Pronouns (6 words)
+  // 19. GRAMMAR - Pronouns (14 words)
   // ============================================
   { id: 'grammar_pronoun_you', english: 'you', spanish: 'tú', category: 'pronouns', example: "Are you okay?" },
   { id: 'grammar_pronoun_I', english: 'I', spanish: 'yo', category: 'pronouns', example: "I am fine" },
@@ -403,9 +415,17 @@ const PREDEFINED_WORDS = [
   { id: 'grammar_pronoun_they', english: 'they', spanish: 'ellos/ellas', category: 'pronouns', example: "They are here" },
   { id: 'grammar_pronoun_it', english: 'it', spanish: 'eso / ello', category: 'pronouns', example: "It is good" },
   { id: 'grammar_pronoun_my', english: 'my', spanish: 'mi', category: 'pronouns', example: "This is my book" },
+  { id: 'grammar_pronoun_he', english: 'he', spanish: 'él', category: 'pronouns', example: "He is my brother." },
+  { id: 'grammar_pronoun_she', english: 'she', spanish: 'ella', category: 'pronouns', example: "She is a doctor." },
+  { id: 'grammar_pronoun_who', english: 'who', spanish: 'quién', category: 'pronouns', example: "Who is that man?" },
+  { id: 'grammar_pronoun_what', english: 'what', spanish: 'qué', category: 'pronouns', example: "What is your name?" },
+  { id: 'grammar_pronoun_this', english: 'this', spanish: 'este / esto', category: 'pronouns', example: "This is my house." },
+  { id: 'grammar_pronoun_that', english: 'that', spanish: 'ese / eso', category: 'pronouns', example: "That is a good idea." },
+  { id: 'grammar_pronoun_your', english: 'your', spanish: 'tu / su (de usted)', category: 'pronouns', example: "Is this your phone?" },
+  { id: 'grammar_pronoun_our', english: 'our', spanish: 'nuestro', category: 'pronouns', example: "Our house is small." },
 
   // ============================================
-  // 20. GRAMMAR - Verbs (15 words)
+  // 20. GRAMMAR - Verbs (51 words)
   // ============================================
   { id: 'grammar_verb_is', english: 'is', spanish: 'es / está', category: 'verbs', example: "She is nice" },
   { id: 'grammar_verb_was', english: 'was', spanish: 'era / estaba', category: 'verbs', example: "He was here" },
@@ -423,9 +443,44 @@ const PREDEFINED_WORDS = [
   { id: 'grammar_verb_use', english: 'use', spanish: 'usar', category: 'verbs', example: "Use it" },
   { id: 'grammar_verb_find', english: 'find', spanish: 'encontrar', category: 'verbs', example: "Find the way" },
   { id: 'grammar_verb_think', english: 'think', spanish: 'pensar', category: 'verbs', example: "Think about it" },
+  { id: 'grammar_verb_say', english: 'say', spanish: 'decir', category: 'verbs', example: "What did you say?" },
+  { id: 'grammar_verb_tell', english: 'tell', spanish: 'contar / decir a alguien', category: 'verbs', example: "Tell me the truth." },
+  { id: 'grammar_verb_speak', english: 'speak', spanish: 'hablar', category: 'verbs', example: "Do you speak English?" },
+  { id: 'grammar_verb_listen', english: 'listen', spanish: 'escuchar', category: 'verbs', example: "Listen to this song." },
+  { id: 'grammar_verb_hear', english: 'hear', spanish: 'oír', category: 'verbs', example: "I can hear the rain." },
+  { id: 'grammar_verb_read', english: 'read', spanish: 'leer', category: 'verbs', example: "I read a book every month." },
+  { id: 'grammar_verb_write', english: 'write', spanish: 'escribir', category: 'verbs', example: "Write your name here." },
+  { id: 'grammar_verb_eat', english: 'eat', spanish: 'comer', category: 'verbs', example: "We eat dinner at seven." },
+  { id: 'grammar_verb_drink', english: 'drink', spanish: 'beber', category: 'verbs', example: "Drink more water." },
+  { id: 'grammar_verb_cook', english: 'cook', spanish: 'cocinar', category: 'verbs', example: "My father likes to cook." },
+  { id: 'grammar_verb_walk', english: 'walk', spanish: 'caminar', category: 'verbs', example: "I walk to work." },
+  { id: 'grammar_verb_run', english: 'run', spanish: 'correr', category: 'verbs', example: "She can run very fast." },
+  { id: 'grammar_verb_open', english: 'open', spanish: 'abrir', category: 'verbs', example: "Open the window, please." },
+  { id: 'grammar_verb_close', english: 'close', spanish: 'cerrar', category: 'verbs', example: "Close the door, please." },
+  { id: 'grammar_verb_start', english: 'start', spanish: 'empezar', category: 'verbs', example: "The class starts at eight." },
+  { id: 'grammar_verb_finish', english: 'finish', spanish: 'terminar', category: 'verbs', example: "Finish your homework first." },
+  { id: 'grammar_verb_help', english: 'help', spanish: 'ayudar', category: 'verbs', example: "Can you help me?" },
+  { id: 'grammar_verb_need', english: 'need', spanish: 'necesitar', category: 'verbs', example: "I need a new phone." },
+  { id: 'grammar_verb_like', english: 'like', spanish: 'gustar', category: 'verbs', example: "I like this song." },
+  { id: 'grammar_verb_love', english: 'love', spanish: 'amar', category: 'verbs', example: "I love my family." },
+  { id: 'grammar_verb_live', english: 'live', spanish: 'vivir', category: 'verbs', example: "They live in Colombia." },
+  { id: 'grammar_verb_play', english: 'play', spanish: 'jugar / tocar (un instrumento)', category: 'verbs', example: "The children play in the park." },
+  { id: 'grammar_verb_wait', english: 'wait', spanish: 'esperar', category: 'verbs', example: "Wait for me here." },
+  { id: 'grammar_verb_ask', english: 'ask', spanish: 'preguntar / pedir', category: 'verbs', example: "Ask your teacher." },
+  { id: 'grammar_verb_call', english: 'call', spanish: 'llamar', category: 'verbs', example: "Call me tomorrow." },
+  { id: 'grammar_verb_bring', english: 'bring', spanish: 'traer', category: 'verbs', example: "Bring your books to class." },
+  { id: 'grammar_verb_put', english: 'put', spanish: 'poner', category: 'verbs', example: "Put the keys on the table." },
+  { id: 'grammar_verb_leave', english: 'leave', spanish: 'salir / dejar', category: 'verbs', example: "We leave at six." },
+  { id: 'grammar_verb_feel', english: 'feel', spanish: 'sentir', category: 'verbs', example: "I feel much better today." },
+  { id: 'grammar_verb_understand', english: 'understand', spanish: 'entender', category: 'verbs', example: "I don't understand the question." },
+  { id: 'grammar_verb_remember', english: 'remember', spanish: 'recordar', category: 'verbs', example: "I remember that day." },
+  { id: 'grammar_verb_forget', english: 'forget', spanish: 'olvidar', category: 'verbs', example: "Don't forget your keys." },
+  { id: 'grammar_verb_travel', english: 'travel', spanish: 'viajar', category: 'verbs', example: "I want to travel to Canada." },
+  { id: 'grammar_verb_drive', english: 'drive', spanish: 'conducir', category: 'verbs', example: "He drives a truck." },
+  { id: 'grammar_verb_wear', english: 'wear', spanish: 'llevar puesto', category: 'verbs', example: "She wears a red dress." },
 
   // ============================================
-  // 21. GRAMMAR - Nouns (45 words)
+  // 21. GRAMMAR - Nouns (53 words)
   // ============================================
   { id: 'grammar_noun_word', english: 'word', spanish: 'palabra', category: 'nouns', example: "What word is this?" },
   { id: 'grammar_noun_number', english: 'number', spanish: 'número', category: 'nouns', example: "My number is 5" },
@@ -472,9 +527,17 @@ const PREDEFINED_WORDS = [
   { id: 'grammar_noun_girl', english: 'girl', spanish: 'chica', category: 'nouns', example: "Pretty girl" },
   { id: 'grammar_noun_list', english: 'list', spanish: 'lista', category: 'nouns', example: "Shopping list" },
   { id: 'grammar_noun_song', english: 'song', spanish: 'canción', category: 'nouns', example: "Nice song" },
+  { id: 'grammar_noun_friend', english: 'friend', spanish: 'amigo', category: 'nouns', example: "She is my best friend." },
+  { id: 'grammar_noun_woman', english: 'woman', spanish: 'mujer', category: 'nouns', example: "That woman is my boss." },
+  { id: 'grammar_noun_problem', english: 'problem', spanish: 'problema', category: 'nouns', example: "We have a problem." },
+  { id: 'grammar_noun_question', english: 'question', spanish: 'pregunta', category: 'nouns', example: "Can I ask a question?" },
+  { id: 'grammar_noun_language', english: 'language', spanish: 'idioma', category: 'nouns', example: "English is a useful language." },
+  { id: 'grammar_noun_color', english: 'color', spanish: 'color', category: 'nouns', example: "What is your favorite color?" },
+  { id: 'grammar_noun_weather', english: 'weather', spanish: 'clima', category: 'nouns', example: "The weather is nice today." },
+  { id: 'grammar_noun_birthday', english: 'birthday', spanish: 'cumpleaños', category: 'nouns', example: "Today is my birthday." },
 
   // ============================================
-  // 22. GRAMMAR - Adjectives (18 words)
+  // 22. GRAMMAR - Adjectives (34 words)
   // ============================================
   { id: 'grammar_adjective_good', english: 'good', spanish: 'bueno', category: 'adjectives', example: "Good job" },
   { id: 'grammar_adjective_new', english: 'new', spanish: 'nuevo', category: 'adjectives', example: "New day" },
@@ -494,9 +557,25 @@ const PREDEFINED_WORDS = [
   { id: 'grammar_adjective_same', english: 'same', spanish: 'mismo', category: 'adjectives', example: "Same color" },
   { id: 'grammar_adjective_different', english: 'different', spanish: 'diferente', category: 'adjectives', example: "Very different" },
   { id: 'grammar_adjective_several', english: 'several', spanish: 'varios', category: 'adjectives', example: "Several items" },
+  { id: 'grammar_adjective_short', english: 'short', spanish: 'corto / bajo', category: 'adjectives', example: "She has short hair." },
+  { id: 'grammar_adjective_hot', english: 'hot', spanish: 'caliente', category: 'adjectives', example: "The soup is very hot." },
+  { id: 'grammar_adjective_cold', english: 'cold', spanish: 'frío', category: 'adjectives', example: "The water is cold." },
+  { id: 'grammar_adjective_easy', english: 'easy', spanish: 'fácil', category: 'adjectives', example: "The exam was easy." },
+  { id: 'grammar_adjective_difficult', english: 'difficult', spanish: 'difícil', category: 'adjectives', example: "This is a difficult question." },
+  { id: 'grammar_adjective_beautiful', english: 'beautiful', spanish: 'hermoso', category: 'adjectives', example: "What a beautiful beach!" },
+  { id: 'grammar_adjective_ugly', english: 'ugly', spanish: 'feo', category: 'adjectives', example: "That is an ugly building." },
+  { id: 'grammar_adjective_clean', english: 'clean', spanish: 'limpio', category: 'adjectives', example: "The kitchen is clean." },
+  { id: 'grammar_adjective_dirty', english: 'dirty', spanish: 'sucio', category: 'adjectives', example: "My shoes are dirty." },
+  { id: 'grammar_adjective_fast', english: 'fast', spanish: 'rápido', category: 'adjectives', example: "He has a fast car." },
+  { id: 'grammar_adjective_slow', english: 'slow', spanish: 'lento', category: 'adjectives', example: "The internet is slow today." },
+  { id: 'grammar_adjective_strong', english: 'strong', spanish: 'fuerte', category: 'adjectives', example: "My brother is very strong." },
+  { id: 'grammar_adjective_weak', english: 'weak', spanish: 'débil', category: 'adjectives', example: "I feel weak and tired." },
+  { id: 'grammar_adjective_important', english: 'important', spanish: 'importante', category: 'adjectives', example: "This meeting is important." },
+  { id: 'grammar_adjective_full', english: 'full', spanish: 'lleno', category: 'adjectives', example: "The bus is full." },
+  { id: 'grammar_adjective_empty', english: 'empty', spanish: 'vacío', category: 'adjectives', example: "The box is empty." },
 
   // ============================================
-  // 23. GRAMMAR - Adverbs (10 words)
+  // 23. GRAMMAR - Adverbs (18 words)
   // ============================================
   { id: 'grammar_adverb_not', english: 'not', spanish: 'no', category: 'adverbs', example: "Not now" },
   { id: 'grammar_adverb_when', english: 'when', spanish: 'cuándo', category: 'adverbs', example: "When are you coming?" },
@@ -508,6 +587,14 @@ const PREDEFINED_WORDS = [
   { id: 'grammar_adverb_really', english: 'really', spanish: 'realmente', category: 'adverbs', example: "Really good" },
   { id: 'grammar_adverb_almost', english: 'almost', spanish: 'casi', category: 'adverbs', example: "Almost done" },
   { id: 'grammar_adverb_soon', english: 'soon', spanish: 'pronto', category: 'adverbs', example: "Come soon" },
+  { id: 'grammar_adverb_here', english: 'here', spanish: 'aquí', category: 'adverbs', example: "Come here, please." },
+  { id: 'grammar_adverb_there', english: 'there', spanish: 'allí', category: 'adverbs', example: "Your bag is over there." },
+  { id: 'grammar_adverb_where', english: 'where', spanish: 'dónde', category: 'adverbs', example: "Where do you live?" },
+  { id: 'grammar_adverb_why', english: 'why', spanish: 'por qué', category: 'adverbs', example: "Why are you sad?" },
+  { id: 'grammar_adverb_also', english: 'also', spanish: 'también', category: 'adverbs', example: "I also speak French." },
+  { id: 'grammar_adverb_again', english: 'again', spanish: 'otra vez', category: 'adverbs', example: "Say it again, please." },
+  { id: 'grammar_adverb_maybe', english: 'maybe', spanish: 'quizás', category: 'adverbs', example: "Maybe we can go tomorrow." },
+  { id: 'grammar_adverb_well', english: 'well', spanish: 'bien', category: 'adverbs', example: "She sings very well." },
 ];
 
 // Make available globally

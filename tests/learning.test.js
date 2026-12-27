@@ -9,7 +9,8 @@ const session = (n, hour = 10) => ({ id: `s${n}-${hour}`, date: day(n, hour).toI
 const word = (id, difficulty, n) => ({ id, difficulty, timesSeen: 1, lastSeen: day(n, 9).toISOString() });
 const dataWith = (words, sessions = []) => ({ ...Learning.emptyData('Ana', day(1)), words, sessions });
 
-test('el banco de palabras no tiene ids repetidos ni campos vacíos', () => {
+test('el banco tiene 500 palabras, sin ids repetidos ni campos vacíos', () => {
+  assert.equal(WORDS.length, 500);
   assert.equal(new Set(WORDS.map(w => w.id)).size, WORDS.length);
   assert.ok(WORDS.every(w => w.english && w.spanish && w.category && w.example));
 });
