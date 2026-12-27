@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#3B82F6">
   <meta name="description" content="Aprende palabras en inglés con práctica diaria">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -11,8 +11,8 @@
   <title>English Reminder</title>
   
   <link rel="manifest" href="manifest.json">
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon.svg">
-  <link rel="apple-touch-icon" href="icons/icon.svg">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
@@ -20,230 +20,252 @@
 </head>
 <body>
 
-  <!-- Pantalla 1 - Welcome -->
-  <div id="welcome-screen" class="screen active">
-    <div class="welcome-content animate-fade-in">
-      <div class="welcome-logo">🇬🇧</div>
-      <h1 class="welcome-title">English Reminder</h1>
-      <p class="welcome-subtitle">Aprende nuevas palabras en inglés cada día</p>
-      <div class="input-group">
-        <input type="text" id="name-input" class="input-field" placeholder="¿Cómo te llamas?" maxlength="30" autocomplete="off">
-      </div>
-      <button id="start-btn" class="btn-primary" disabled>Comenzar</button>
+  <!-- Bienvenida -->
+  <main id="welcome-screen" class="screen screen-center active">
+    <img class="welcome-logo" src="icons/icon.svg" alt="" width="88" height="88">
+    <h1 class="welcome-title">English Reminder</h1>
+    <p class="welcome-subtitle">Aprende palabras en inglés cada día. Las difíciles vuelven más seguido.</p>
+    <div class="stack">
+      <button class="btn-primary" data-account="signup">Crear cuenta</button>
+      <button class="btn-secondary" data-account="signin">Ya tengo cuenta</button>
+      <button class="btn-link" data-account="guest">Practicar sin cuenta</button>
     </div>
-  </div>
+  </main>
 
-  <!-- Pantalla 2 - Selector -->
-  <div id="selector-screen" class="screen">
-    <div class="selector-content">
-      <div class="selector-header">
-        <h2 class="selector-greeting" id="greeting"></h2>
-        <button class="settings-btn" id="settings-btn">⚙️</button>
+  <!-- Cuenta -->
+  <main id="account-screen" class="screen">
+    <button class="back-btn" id="account-back-btn">← Volver</button>
+    <h1 class="screen-title" id="account-title"></h1>
+    <p class="screen-desc" id="account-desc"></p>
+    <form id="account-form" class="stack" novalidate>
+      <div class="form-group" data-field="name">
+        <label class="form-label" for="account-name">Tu nombre</label>
+        <input class="form-input" id="account-name" type="text" maxlength="30" autocomplete="given-name">
       </div>
-      
-      <div id="debt-alert" class="debt-alert">
-        <span>⚠️</span>
-        <span id="debt-text"></span>
+      <div class="form-group" data-field="username">
+        <label class="form-label" for="account-username">Nombre de usuario</label>
+        <input class="form-input" id="account-username" type="text" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false">
       </div>
-      
-      <h3 class="session-title">¿Cuántas palabras hoy?</h3>
-      
-      <div class="session-options">
-        <button class="session-btn" data-count="10">
-          <div>
-            <div class="label">Palabras</div>
-            <div>Básico</div>
-          </div>
-          <div class="count">10</div>
-        </button>
-        <button class="session-btn" data-count="20">
-          <div>
-            <div class="label">Palabras</div>
-            <div>Normal</div>
-          </div>
-          <div class="count">20</div>
-        </button>
-        <button class="session-btn" data-count="30">
-          <div>
-            <div class="label">Palabras</div>
-            <div>Intensivo</div>
-          </div>
-          <div class="count">30</div>
-        </button>
-      </div>
-      
-    <div class="mix-section" id="mix-section">
-      <h3 class="mix-title">¿Cuántas palabras nuevas?</h3>
-      <div class="mix-slider-container">
-        <input type="range" id="mix-slider" class="mix-slider" min="0" max="10" value="5" step="1">
-        <div class="mix-labels">
-          <span class="mix-label-left">Solo repetir</span>
-          <span class="mix-value" id="mix-value">5</span>
-          <span class="mix-label-right">Solo nuevas</span>
+      <div class="form-group" data-field="password">
+        <label class="form-label" for="account-password">Contraseña</label>
+        <div class="password-row">
+          <input class="form-input" id="account-password" type="password">
+          <button class="btn-link" id="password-toggle" type="button" aria-controls="account-password">Mostrar</button>
         </div>
+        <p class="form-hint" id="password-hint">Mínimo 8 caracteres.</p>
       </div>
-      <p class="mix-description" id="mix-description">5 nuevas + 5 repeticiones</p>
-    </div>
+      <div class="form-group" data-field="email">
+        <label class="form-label" id="email-label" for="account-email"></label>
+        <input class="form-input" id="account-email" type="email" autocomplete="email" autocapitalize="none">
+        <p class="form-hint" id="email-hint">Sin él no podrás recuperar tu cuenta si olvidas la contraseña.</p>
+      </div>
+      <p class="form-message" id="account-message" role="alert"></p>
+      <button class="btn-primary" id="account-submit" type="submit"></button>
+    </form>
+    <div class="stack account-links" id="account-links"></div>
+  </main>
 
-      <button class="btn-primary start-session-btn" id="start-session-btn">
-        Iniciar sesión
+  <!-- Inicio -->
+  <main id="selector-screen" class="screen">
+    <header class="home-header">
+      <div>
+        <h1 class="screen-title" id="greeting"></h1>
+        <p class="sync-status" id="sync-status" role="status"></p>
+      </div>
+      <button class="icon-btn" id="settings-btn" aria-label="Configuración">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>
       </button>
-      
-      <div class="streak-badge" id="streak-badge">
-        <span class="fire">🔥</span>
-        <span id="streak-text">Racha: 0 días</span>
+    </header>
+
+    <button class="notice notice-action" id="account-notice"></button>
+    <p class="notice notice-warning" id="debt-alert"></p>
+
+    <dl class="stats">
+      <div><dd id="stat-streak"></dd><dt>Racha</dt></div>
+      <div><dd id="stat-due"></dd><dt>Por repasar</dt></div>
+      <div><dd id="stat-mastered"></dd><dt>Dominadas</dt></div>
+    </dl>
+
+    <section class="card">
+      <h2 class="card-title" id="count-title">¿Cuántas palabras hoy?</h2>
+      <div class="session-options" role="group" aria-labelledby="count-title">
+        <button class="session-btn" data-count="10"><strong>10</strong>Básico</button>
+        <button class="session-btn" data-count="20"><strong>20</strong>Normal</button>
+        <button class="session-btn" data-count="30"><strong>30</strong>Intensivo</button>
+      </div>
+      <div id="mix-section">
+        <div class="mix-label">
+          <label for="mix-slider">Nuevas <strong id="mix-new"></strong></label>
+          <span>De repaso <strong id="mix-review"></strong></span>
+        </div>
+        <input type="range" id="mix-slider" class="mix-slider" min="0" max="10" value="5" step="1">
+      </div>
+      <p class="mix-description" id="mix-description"></p>
+    </section>
+
+    <div class="pomodoro-info">
+      <p><strong>Método Pomodoro</strong> <span id="pomodoro-today"></span></p>
+      <p id="pomodoro-desc"></p>
+    </div>
+
+    <button class="btn-primary" id="start-session-btn">Empezar a practicar</button>
+    <button class="btn-link hidden" id="install-btn">Instalar la app en este equipo</button>
+  </main>
+
+  <!-- Práctica -->
+  <main id="practice-screen" class="screen">
+    <header class="practice-header">
+      <button class="back-btn" id="practice-exit-btn">← Salir</button>
+      <span class="pomodoro-timer" id="pomodoro-timer" role="timer"></span>
+      <span id="progress-text"></span>
+    </header>
+    <div class="progress-bar" aria-hidden="true"><div class="progress-fill" id="progress-fill"></div></div>
+
+    <section class="word-card" id="word-card" aria-live="polite">
+      <p class="word-category" id="word-category"></p>
+      <h1 class="word-english" id="word-english" lang="en"></h1>
+      <div class="word-answer hidden" id="word-answer">
+        <p class="word-meaning" id="word-meaning"></p>
+        <p class="word-example" id="word-example" lang="en"></p>
+      </div>
+    </section>
+
+    <div class="practice-actions">
+      <button class="btn-primary" id="reveal-btn">Ver significado</button>
+      <div class="hidden" id="difficulty-section">
+        <p class="difficulty-title">¿Qué tan difícil fue?</p>
+        <div class="difficulty-options">
+          <button class="diff-btn easy" data-difficulty="easy"><strong>Fácil</strong><span>En 14 días</span></button>
+          <button class="diff-btn medium" data-difficulty="intermediate"><strong>Intermedia</strong><span>En 2 sesiones</span></button>
+          <button class="diff-btn hard" data-difficulty="difficult"><strong>Difícil</strong><span>Próxima sesión</span></button>
+        </div>
       </div>
     </div>
-  </div>
+  </main>
 
-  <!-- Pantalla 3 - Practice -->
-  <div id="practice-screen" class="screen">
-    <div class="practice-content">
-      <div class="practice-progress">
-        <span id="progress-text">1/10</span>
-      </div>
-      <div class="progress-bar">
-        <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
-      </div>
-      
-      <div class="word-card" id="word-card">
-        <div class="word-category" id="word-category"></div>
-        <div class="word-english" id="word-english"></div>
-      </div>
-      
-      <button class="reveal-btn" id="reveal-btn">¿Qué significa?</button>
-      
-      <div class="word-meaning" id="word-meaning"></div>
-      <div class="word-example" id="word-example"></div>
-      
-      <!-- Difficulty section removed - no correct/incorrect tracking -->
-      
+  <!-- Descanso -->
+  <main id="break-screen" class="screen screen-center">
+    <h1 class="screen-title" id="break-title"></h1>
+    <p class="break-time" id="break-time" role="timer"></p>
+    <p class="screen-desc" id="break-desc"></p>
+    <button class="btn-secondary" id="break-skip-btn"></button>
+  </main>
+
+  <!-- Resumen -->
+  <main id="summary-screen" class="screen screen-center">
+    <h1 class="screen-title">¡Sesión completada!</h1>
+    <p class="screen-desc" id="summary-message"></p>
+    <dl class="card summary-list">
+      <div><dt>Palabras practicadas</dt><dd id="summary-total-words"></dd></div>
+      <div><dt>Nuevas</dt><dd id="summary-new-words"></dd></div>
+      <div><dt>Tiempo</dt><dd id="summary-time"></dd></div>
+      <div><dt>Racha actual</dt><dd id="summary-streak"></dd></div>
+    </dl>
+    <dl class="summary-difficulty">
+      <div class="easy"><dd id="summary-easy"></dd><dt>Fáciles</dt></div>
+      <div class="medium"><dd id="summary-intermediate"></dd><dt>Intermedias</dt></div>
+      <div class="hard"><dd id="summary-difficult"></dd><dt>Difíciles</dt></div>
+    </dl>
+    <p class="screen-desc" id="summary-pomodoro"></p>
+    <div class="stack">
+      <button class="btn-primary" id="new-session-btn"></button>
+      <button class="btn-secondary" id="home-btn">Volver al inicio</button>
     </div>
-  </div>
+  </main>
 
-  <!-- Pantalla 4 - Summary -->
-  <div id="summary-screen" class="screen">
-    <div class="summary-container">
-      <h2 class="summary-title">¡Sesión Completada!</h2>
-      
-      <div class="summary-card">
-        <div class="summary-row">
-          <span><span class="icon">📚</span> Palabras practicadas</span>
-          <span class="value" id="summary-total-words">0</span>
-        </div>
-        <div class="summary-row">
-          <span><span class="icon">⏱️</span> Tiempo</span>
-          <span class="value" id="summary-time">0 min</span>
-        </div>
-        <div class="summary-row">
-          <span><span class="icon">🔥</span> Racha actual</span>
-          <span class="value" id="summary-streak">0 días</span>
-        </div>
-      </div>
-      
-      <div class="btn-group mt-16">
-        <button class="btn-primary" id="new-session-btn">Nueva Sesión</button>
-        <button class="btn-secondary" id="home-btn">Volver al Inicio</button>
-      </div>
-    </div>
-  </div>
+  <!-- Configuración -->
+  <main id="settings-screen" class="screen">
+    <button class="back-btn" id="settings-back-btn">← Volver</button>
+    <h1 class="screen-title">Configuración</h1>
 
-  <!-- Settings Screen -->
-  <div id="settings-screen" class="screen">
-    <div class="settings-content">
-      <div class="settings-header">
-        <button class="back-btn" id="settings-back-btn">← Volver</button>
-        <h2 class="settings-title">Configuración</h2>
+    <section class="card">
+      <h2 class="card-title">Cuenta</h2>
+      <p class="card-desc" id="account-info"></p>
+      <div class="stack" id="account-guest-actions">
+        <button class="btn-primary" data-account="signup">Crear cuenta</button>
+        <button class="btn-secondary" data-account="signin">Ya tengo cuenta</button>
       </div>
-      
-      <!-- Notification Settings -->
-      <div class="settings-section">
-        <h3 class="section-title">Notificaciones</h3>
-        <p class="section-desc">Crea recordatorios personalizados para practicar</p>
-        
-        <div id="reminders-list" class="reminders-list">
-          <!-- Reminders will be rendered here -->
-        </div>
-        
-        <button class="btn-add-reminder" id="add-reminder-btn">
-          + Agregar recordatorio
-        </button>
+      <div class="stack" id="account-user-actions">
+        <button class="btn-secondary" id="recovery-email-btn" data-account="email"></button>
+        <button class="btn-secondary" id="sign-out-btn">Cerrar sesión</button>
       </div>
-      
-      <!-- Add/Edit Reminder Modal -->
-      <div id="reminder-modal" class="modal hidden">
-        <div class="modal-content">
-          <h3 class="modal-title" id="modal-title">Nuevo recordatorio</h3>
-          
-          <div class="form-group">
-            <label class="form-label">Nombre</label>
-            <input type="text" id="reminder-name" class="form-input" placeholder="Ej: Practicar en la mañana" maxlength="30">
-          </div>
-          
-          <div class="form-group">
-            <label class="form-label">Hora</label>
-            <input type="time" id="reminder-time" class="form-input" value="09:00">
-          </div>
-          
-          <div class="form-group">
-            <label class="form-label">Mensaje personalizado</label>
-            <input type="text" id="reminder-message" class="form-input" placeholder="¡Hora de practicar! Hora de practicar" maxlength="100">
-          </div>
-          
-          <div class="form-group">
-            <label class="form-label">Días de la semana</label>
-            <div class="days-selector" id="days-selector">
-              <button class="day-btn" data-day="1">L</button>
-              <button class="day-btn" data-day="2">M</button>
-              <button class="day-btn" data-day="3">M</button>
-              <button class="day-btn" data-day="4">J</button>
-              <button class="day-btn" data-day="5">V</button>
-              <button class="day-btn" data-day="6">S</button>
-              <button class="day-btn" data-day="0">D</button>
-            </div>
-          </div>
-          
-          <div class="modal-actions">
-            <button class="btn-cancel" id="modal-cancel-btn">Cancelar</button>
-            <button class="btn-save" id="modal-save-btn">Guardar</button>
-          </div>
-        </div>
-      </div>
-      
-      <!-- Data Management -->
-      <div class="settings-section">
-        <h3 class="section-title">💾 Datos</h3>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Recordatorios</h2>
+      <p class="card-desc" id="reminders-desc"></p>
+      <div id="reminders-list" class="reminders-list"></div>
+      <button class="btn-secondary" id="add-reminder-btn">Agregar recordatorio</button>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Datos</h2>
+      <div class="stack">
         <button class="btn-secondary" id="export-btn">Exportar datos</button>
         <button class="btn-danger" id="clear-data-btn">Borrar todo el progreso</button>
       </div>
-    </div>
-  </div>
+    </section>
+  </main>
 
-  <!-- Botón de instalación -->
-  <button id="install-btn" class="install-btn">
-    <span>App</span> Instalar app
-  </button>
+  <!-- Crear o editar un recordatorio -->
+  <dialog id="reminder-modal" class="modal" aria-labelledby="modal-title">
+    <form id="reminder-form" novalidate>
+      <h2 class="card-title" id="modal-title"></h2>
+      <div class="form-group">
+        <label class="form-label" for="reminder-name">Nombre</label>
+        <input type="text" id="reminder-name" class="form-input" placeholder="Ej.: Practicar en la mañana" maxlength="30">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="reminder-time">Hora</label>
+        <input type="time" id="reminder-time" class="form-input">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="reminder-message">Mensaje</label>
+        <input type="text" id="reminder-message" class="form-input" maxlength="100">
+      </div>
+      <fieldset class="form-group">
+        <legend class="form-label">Días</legend>
+        <div class="days-selector">
+          <button type="button" class="day-btn" data-day="1" aria-label="Lunes">L</button>
+          <button type="button" class="day-btn" data-day="2" aria-label="Martes">M</button>
+          <button type="button" class="day-btn" data-day="3" aria-label="Miércoles">M</button>
+          <button type="button" class="day-btn" data-day="4" aria-label="Jueves">J</button>
+          <button type="button" class="day-btn" data-day="5" aria-label="Viernes">V</button>
+          <button type="button" class="day-btn" data-day="6" aria-label="Sábado">S</button>
+          <button type="button" class="day-btn" data-day="0" aria-label="Domingo">D</button>
+        </div>
+      </fieldset>
+      <p class="form-message" id="reminder-error" role="alert"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="modal-cancel-btn">Cancelar</button>
+        <button type="submit" class="btn-primary">Guardar</button>
+      </div>
+    </form>
+  </dialog>
 
-  <!-- Contenedor de confetti -->
-  <div id="confetti-container" class="confetti-container"></div>
+  <div id="confetti-container" class="confetti-container" aria-hidden="true"></div>
 
-  <!-- Scripts -->
+  <script src="js/config.js"></script>
+  <script src="js/vendor/supabase.js"></script>
   <script src="js/data/words.js"></script>
+  <script src="js/utils/learning.js"></script>
   <script src="js/utils/storage.js"></script>
+  <script src="js/utils/sync.js"></script>
+  <script src="js/utils/pomodoro.js"></script>
   <script src="js/utils/notifications.js"></script>
   <script src="js/components/welcome.js"></script>
+  <script src="js/components/account.js"></script>
   <script src="js/components/selector.js"></script>
   <script src="js/components/practice.js"></script>
+  <script src="js/components/break.js"></script>
   <script src="js/components/summary.js"></script>
   <script src="js/components/settings.js"></script>
   <script src="js/app.js"></script>
   <script>
-    // Register Service Worker
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('sw.js')
-          .then(reg => console.log('SW registered'))
-          .catch(err => console.log('SW registration failed'));
+          .catch(err => console.warn('No se pudo registrar el service worker:', err));
       });
     }
   </script>

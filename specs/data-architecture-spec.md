@@ -1,5 +1,7 @@
 # Especificaciones de Arquitectura de Datos - English Reminder
 
+> Documento original. El guardado de datos, las cuentas y la repetición espaciada actuales están en el [README](../README.md).
+
 ## 1. Schema de localStorage (Actualizado)
 
 ### Estructura Principal

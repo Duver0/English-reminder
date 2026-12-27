@@ -1,53 +1,76 @@
-const CACHE_NAME = 'engreminder-v2';
+// Cambia este nombre cuando cambie la lista de archivos
+const CACHE_NAME = 'engreminder-v3';
 
-// Usar rutas relativas (./) para que funcione en GitHub Pages (subcarpeta) y local
+// Rutas relativas (./) para que funcione en GitHub Pages (subcarpeta) y en local
 const STATIC_ASSETS = [
   './',
   './index.html',
   './css/styles.css',
-  './js/app.js',
+  './js/config.js',
+  './js/vendor/supabase.js',
   './js/data/words.js',
+  './js/utils/learning.js',
   './js/utils/storage.js',
+  './js/utils/sync.js',
+  './js/utils/pomodoro.js',
   './js/utils/notifications.js',
   './js/components/welcome.js',
+  './js/components/account.js',
   './js/components/selector.js',
   './js/components/practice.js',
+  './js/components/break.js',
   './js/components/summary.js',
+  './js/components/settings.js',
+  './js/app.js',
   './icons/icon.svg',
+  './icons/icon-180.png',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
   './manifest.json'
 ];
 
-// INSTALL - Precache
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(STATIC_ASSETS))
+      .then((cache) => cache.addAll(STATIC_ASSETS.map((url) => new Request(url, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });
 
-// ACTIVATE - Clean old caches
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((cacheNames) => {
-      return Promise.all(
-        cacheNames
-          .filter((name) => name !== CACHE_NAME)
-          .map((name) => caches.delete(name))
-      );
-    }).then(() => self.clients.claim())
+    caches.keys()
+      .then((names) => Promise.all(names.filter((name) => name !== CACHE_NAME).map((name) => caches.delete(name))))
+      .then(() => self.clients.claim())
   );
 });
 
-// FETCH - Cache strategy
+// Primero la red, para que las mejoras lleguen al recargar; sin conexión, la copia guardada.
+// Las peticiones a otros sitios (como Supabase) no se tocan.
 self.addEventListener('fetch', (event) => {
-  event.respondWith(
-    caches.match(event.request)
-      .then((cached) => cached || fetch(event.request))
-      .catch(() => {
-        if (event.request.destination === 'document') {
-          return caches.match('./index.html');
-        }
-      })
-  );
+  const { request } = event;
+  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
+
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    try {
+      const response = await fetch(request);
+      if (response.ok) event.waitUntil(cache.put(request, response.clone()));
+      return response;
+    } catch (err) {
+      const cached = await cache.match(request, { ignoreSearch: true });
+      if (cached) return cached;
+      if (request.mode === 'navigate') return cache.match('./index.html');
+      throw err;
+    }
+  })());
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    if (windows.length) return windows[0].focus();
+    return self.clients.openWindow('./');
+  })());
 });

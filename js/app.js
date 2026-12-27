@@ -1,142 +1,138 @@
 const App = {
   currentScreen: 'welcome',
-  sessionStartTime: null,
 
   init() {
-    // Initialize notification manager
-    NotificationManager.init();
-    
-    // Initialize components
-    WelcomeComponent.init((name) => this.onWelcomeComplete(name));
-    SelectorComponent.init((wordCount) => this.onSessionSelect(wordCount));
-    PracticeComponent.init((summary) => this.onPracticeComplete(summary));
-    SummaryComponent.init();
-    SettingsComponent.init(() => this.showScreen('selector'));
-    
-    // Setup summary buttons
-    document.getElementById('new-session-btn').addEventListener('click', () => this.showScreen('selector'));
-    document.getElementById('home-btn').addEventListener('click', () => this.showScreen('selector'));
-    
-    // Setup install button
+    WelcomeComponent.init((mode) => this.openAccountForm(mode));
+    AccountComponent.init({
+      onBack: () => this.goHome(),
+      onGuest: (name) => {
+        StorageManager.startGuest(name);
+        this.goHome();
+      },
+      onSignedIn: (session) => {
+        SyncManager.handleAuth('SIGNED_IN', session);
+        this.goHome();
+      },
+      onSaved: () => this.goHome()
+    });
+    SelectorComponent.init({
+      onStart: (plan) => this.startPractice(plan),
+      onSettings: () => this.showScreen('settings'),
+      onAccount: (mode) => this.openAccountForm(mode)
+    });
+    PracticeComponent.init({
+      onComplete: (summary) => {
+        this.showScreen('summary');
+        SummaryComponent.show(summary);
+      },
+      onRated: () => {
+        if (Pomodoro.isBreakDue()) this.takeBreak();
+      },
+      onExit: () => this.goHome()
+    });
+    BreakComponent.init(() => Pomodoro.endBreak());
+    Pomodoro.init({
+      isFocusing: () => this.currentScreen === 'practice',
+      onTick: () => {
+        if (this.currentScreen === 'practice') PracticeComponent.tick();
+        if (this.currentScreen === 'break') BreakComponent.tick();
+      },
+      onBreakEnd: (finished) => {
+        if (finished) NotificationManager.show('Terminó el descanso', { body: 'Vuelve a practicar.', tag: 'pomodoro' });
+        if (this.currentScreen !== 'break') return;
+        if (PracticeComponent.hasPendingWords()) this.showScreen('practice');
+        else this.goHome();
+      }
+    });
+    SettingsComponent.init({
+      onBack: () => this.goHome(),
+      onSignedOut: () => this.goHome()
+    });
+    document.getElementById('new-session-btn').addEventListener('click', () => {
+      if (Pomodoro.isBreakDue()) this.takeBreak();
+      else this.startPractice(SelectorComponent.plan());
+    });
+    document.getElementById('home-btn').addEventListener('click', () => this.goHome());
+
     this.setupInstallPrompt();
-    
-    // Check if user already exists
-    this.checkExistingUser();
-  },
 
-  checkExistingUser() {
-    if (StorageManager.isFirstTime()) {
-      this.showScreen('welcome');
-    } else {
-      // User exists, go to selector
-      NotificationManager.requestPermission().then(granted => {
-        if (granted) {
-          NotificationManager.scheduleDailyReminder(9, 0);
-          NotificationManager.scheduleAllReminders();
-        } else if (NotificationManager.hasPreviouslyDenied()) {
-          // User previously denied permission - skip scheduling
-          console.log('Notification permission denied - skipping reminders');
-        }
-        // If permission is 'default' (shouldn't happen here but safety check)
-        // reminders won't be scheduled until permission is granted
-      });
-      this.showScreen('selector');
+    // Los enlaces de los correos vuelven aquí; si vencieron, el error llega en la dirección
+    const linkError = new URLSearchParams(location.hash.slice(1)).get('error_code');
+    SyncManager.init({
+      onStatus: () => {
+        if (this.currentScreen === 'selector') SelectorComponent.renderStatus();
+        if (this.currentScreen === 'settings') SettingsComponent.renderAccount();
+      },
+      onAccountOpened: () => this.goHome(),
+      onDataChanged: () => {
+        // No se interrumpe una práctica en curso
+        if (this.currentScreen === 'selector') SelectorComponent.show();
+        if (this.currentScreen === 'settings') SettingsComponent.show();
+        NotificationManager.scheduleAll();
+      },
+      onPasswordRecovery: () => this.openAccountForm('reset')
+    });
+
+    this.goHome();
+    if (Pomodoro.phase === 'break' && StorageManager.getData()) this.showScreen('break');
+    if (linkError) {
+      history.replaceState(null, '', location.pathname);
+      this.openAccountForm('signin');
+      AccountComponent.setMessage('Ese enlace ya no sirve. Inicia sesión o pide uno nuevo.');
     }
   },
 
-  showScreen(screenId) {
-    // Hide all screens
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    
-    // Show target screen
-    const screen = document.getElementById(`${screenId}-screen`);
-    if (screen) {
-      screen.classList.add('active');
-      this.currentScreen = screenId;
-      
-      // Screen-specific setup
-      if (screenId === 'selector') {
-        SelectorComponent.show();
-      }
-      if (screenId === 'settings') {
-        SettingsComponent.show();
-      }
-    }
+  /** Inicio si ya hay progreso guardado; si no, la bienvenida */
+  goHome() {
+    this.showScreen(StorageManager.getData() ? 'selector' : 'welcome');
+    NotificationManager.scheduleAll();
   },
 
-  onWelcomeComplete(name) {
-    this.showScreen('selector');
-    
-    // Request notification permission after first session
-    setTimeout(() => {
-      NotificationManager.requestPermission().then(granted => {
-        if (granted) {
-          NotificationManager.scheduleDailyReminder(9, 0);
-          NotificationManager.scheduleAllReminders();
-        } else if (NotificationManager.hasPreviouslyDenied()) {
-          // User previously denied permission - show warning
-          console.log('Notification permission denied - reminders disabled');
-        }
-      });
-    }, 1000);
-  },
-
-  onSessionSelect(data) {
-    // data: { words: selectedWords, mixSettings: {totalWords, newWords, reviewWords, selectedWords} }
-    const { words, mixSettings } = data;
-    this.sessionStartTime = Date.now();
+  startPractice(plan) {
+    // Empezar a practicar durante un descanso equivale a saltarlo
+    if (Pomodoro.phase === 'break' || Pomodoro.isBreakDue()) Pomodoro.endBreak();
+    PracticeComponent.start(plan);
     this.showScreen('practice');
-    PracticeComponent.start(mixSettings.totalWords, mixSettings.newWords, mixSettings.reviewWords, words);
   },
 
-  onPracticeComplete(summary) {
-    this.showScreen('summary');
-    SummaryComponent.show(summary);
-    
-    // Check for achievements
-    const data = StorageManager.getData();
-    if (data && data.stats) {
-      this.checkAchievements(data.stats);
-    }
+  takeBreak() {
+    Pomodoro.startBreak(Learning.stats(StorageManager.getData()).pomodorosToday);
+    this.showScreen('break');
   },
 
-  checkAchievements(stats) {
-    const milestones = [10, 25, 50, 100, 200, 300];
-    if (milestones.includes(stats.totalWordsLearned)) {
-      NotificationManager.showAchievement(
-        `¡Has aprendido ${stats.totalWordsLearned} palabras! Sigue así Excelente progreso`
-      );
-    }
+  openAccountForm(mode) {
+    this.showScreen('account');
+    AccountComponent.show(mode);
+  },
+
+  showScreen(name) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === `${name}-screen`));
+    this.currentScreen = name;
+    window.scrollTo(0, 0);
+    if (name === 'selector') SelectorComponent.show();
+    if (name === 'settings') SettingsComponent.show();
+    if (name === 'break') BreakComponent.show(PracticeComponent.hasPendingWords());
   },
 
   setupInstallPrompt() {
-    let deferredPrompt = null;
-    const installBtn = document.getElementById('install-btn');
-    
+    const btn = document.getElementById('install-btn');
+    let prompt = null;
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
-      deferredPrompt = e;
-      installBtn.style.display = 'flex';
+      prompt = e;
+      btn.classList.remove('hidden');
     });
-    
-    installBtn.addEventListener('click', async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
-      if (outcome === 'accepted') {
-        installBtn.style.display = 'none';
-      }
-      deferredPrompt = null;
+    btn.addEventListener('click', async () => {
+      if (!prompt) return;
+      prompt.prompt();
+      await prompt.userChoice;
+      prompt = null;
+      btn.classList.add('hidden');
     });
-    
-    window.addEventListener('appinstalled', () => {
-      installBtn.style.display = 'none';
-      deferredPrompt = null;
-    });
+    window.addEventListener('appinstalled', () => btn.classList.add('hidden'));
   }
 };
 
-// Initialize app when DOM is ready
 document.addEventListener('DOMContentLoaded', () => App.init());
 
 window.App = App;
