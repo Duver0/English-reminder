@@ -4,7 +4,7 @@ Progressive Web App para aprender vocabulario en inglés mediante práctica diar
 
 ## Características
 
-- **413 palabras** en 15 temas, más palabras gramaticales comunes
+- **500 palabras** en 15 temas, más palabras gramaticales comunes
 - **Sesiones flexibles**: 10, 20 o 30 palabras, con la mezcla de nuevas y repaso que elijas
 - **Método Pomodoro**: 25 minutos de práctica y 5 de descanso
 - **Repetición espaciada**: las palabras difíciles vuelven más seguido
